@@ -43,7 +43,7 @@ Render Markdown into semantic HTML using the reusable template and stylesheet. F
 - `pre > code` for code, with a visible language/runtime label, readable overflow behavior, a keyboard-accessible copy affordance, a live status message, and a manual-copy fallback;
 - `details > summary` for optional hints and answer keys;
 - text alternatives for every visual;
-- explanatory diagrams built with the diagram-design skill and embedded as static SVG sized so the smallest label is at least 11px when the image is scaled to a 360px-wide column, with alt text and a prose explanation; Mermaid only in drafts, replaced before review;
+- explanatory diagrams built with the diagram-design skill and embedded as static SVG sized so that, scaled to a 360px-wide column, sans-serif labels stay at least 11px and monospace labels at least 13px, with alt text and a prose explanation; Mermaid only in drafts, replaced before review;
 - Interactive Cytoscape.js, React Flow, JointJS, or D3 visuals only when interaction adds learning value; keep graph/data input separate, pin versions, and provide static and text fallbacks;
 - Apply the topic's `visuals/diagram-guidelines.md` when available: check first-viewport readability, generous node padding, restrained arrowheads, minimal crossings, and unambiguous reading direction;
 - For branded SVG/HTML diagrams, consult `../../diagram-design/SKILL.md` (relative to this file) and its relevant type references; preserve its style-guide gate, complexity budget, orthogonal connector rules, and geometry validation requirements;
