@@ -2,8 +2,6 @@
 
 A skill and workflow for building research-backed lessons and lectures with an agent. It takes a topic from learner intake through an outline, research, lesson writing, visuals, HTML publication and a review gate, with Markdown kept as the canonical source. It is built to work with the pi coding agent, the Jas agent and Claude Code.
 
-This repository is **private for now** and will be made public when it is ready.
-
 ## Workflow
 
 1. **Learner intake.** When the audience is underspecified, run a short interview (at most five questions) and confirm a learner persona before planning.
@@ -20,7 +18,7 @@ This repository is **private for now** and will be made public when it is ready.
 AGENTS.md                 project instructions and standards
 skills/tutor/             teaching design, lesson writing, publication and review
 skills/researcher/        research, ontology and sources
-skills/diagram-design/    vendored diagram skill (upstream: cathrynlavery/diagram-design, MIT)
+skills/diagram-design/    vendored diagram skill (upstream: cathrynlavery/diagram-design, MIT, see its LICENSE)
 .agents/skills/           symlinks to skills/*, so pi and Jas find them as project skills
 package.json              pi package manifest ("pi": {"skills": ["./skills"]})
 .claude-plugin/            Claude Code plugin and marketplace manifests
@@ -32,7 +30,7 @@ scripts/publish.py        topic publisher (Markdown -> HTML)
 
 ## Use with pi
 
-- **As a pi package:** `pi install git:github.com/jasonli0226/lesson-design-skill`, or from a local clone `pi install ./lesson-design-skill`. `package.json` declares `"pi": { "skills": ["./skills"] }`, the same packaging as `pi-slides-skill`. While the repo is private, the git install needs GitHub credentials that can read it.
+- **As a pi package:** `pi install git:github.com/jasonli0226/lesson-design-skill`, or from a local clone `pi install ./lesson-design-skill`. `package.json` declares `"pi": { "skills": ["./skills"] }`, the same packaging as `pi-slides-skill`.
 - **As project skills:** when pi runs inside a clone of this repo, it also scans `.agents/skills/`, which links to the same `skills/`.
 - **Manually:** copy `skills/tutor`, `skills/researcher` and `skills/diagram-design` into `~/.pi/agent/skills/`.
 - Then ask for a lesson, or force one with `/skill:tutor`; run `/reload` after edits.
@@ -46,7 +44,7 @@ The repository is a Claude Code plugin (`lesson-design`) and its own marketplace
   /plugin marketplace add jasonli0226/lesson-design-skill
   /plugin install lesson-design@lesson-design-skill
   ```
-  or from a shell: `claude plugin marketplace add jasonli0226/lesson-design-skill && claude plugin install lesson-design@lesson-design-skill`. From a local clone, pass the clone's path to `marketplace add` instead. While the repo is private, adding the marketplace needs git credentials that can read it.
+  or from a shell: `claude plugin marketplace add jasonli0226/lesson-design-skill && claude plugin install lesson-design@lesson-design-skill`. From a local clone, pass the clone's path to `marketplace add` instead.
 - **Use:** ask for a lesson, or invoke a skill directly with `/lesson-design:tutor`, `/lesson-design:researcher` or `/lesson-design:diagram-design`.
 - **Update:** `/plugin marketplace update lesson-design-skill`. Bump `version` in both `.claude-plugin/plugin.json` and the plugin entry in `.claude-plugin/marketplace.json` when releasing, or Claude Code keeps the cached copy.
 - **Try without installing:** `claude --plugin-dir /path/to/lesson-design-skill`.
@@ -103,4 +101,7 @@ Output goes to `topics/<topic-slug>/` (see `AGENTS.md`). Generated topics are no
 
 - `scripts/publish.py` treats the folder it sits in as the topic root (`ROOT = Path(__file__).parent`). Run in place, it would write `scripts/site/`, so copy it into the topic folder and publish with that copy. Making the publisher topic-agnostic is left for later co-development.
 - `skills/diagram-design/references/onboarding.md` is upstream vendored text and still lists `.agents/skills/<skill-name>/` among the generic install locations of various agents. Those are install locations, not references to this repository's files, so they were left unchanged.
-- `skills/diagram-design/` declares `license: MIT` in its `SKILL.md` and names the upstream project `cathrynlavery/diagram-design`, but the snapshot has no LICENSE file for it. The upstream MIT license text and copyright notice should be added before this repo is made public.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The vendored `skills/diagram-design/` is also MIT, copyright Cathryn Lavery; its license is in [skills/diagram-design/LICENSE](skills/diagram-design/LICENSE).
