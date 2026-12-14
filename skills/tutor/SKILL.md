@@ -12,7 +12,7 @@ Paths in this skill that point to skill files are relative to the folder that co
 ## Workflow
 
 1. Before any research or outline, run the intake interview in `references/intake-interview.md`: one question at a time, each with suggested answers, study goal first. Skip it only when `outline.md` already records a learner persona and study goal confirmed by the requester (for example from the researcher phase). Then inspect the topic research, references, and existing lessons before writing.
-2. Create or revise `outline.md` first. Do not jump directly into polished prose. The outline must define learner profile, prerequisites, promise, outcomes, lesson sequence, concept dependencies, misconceptions, evidence, diagrams, code demonstrations, exercises, estimated time, and success criteria. It must also contain a **Study goal** section copied from the confirmed intake: the goal, its success criteria, and the lessons that address each criterion.
+2. Create or revise `outline.md` first. Do not jump directly into polished prose. The outline must define learner profile, prerequisites, promise, outcomes, lesson sequence, concept dependencies, misconceptions, evidence, diagrams, code demonstrations, exercises, estimated time, and per-lesson success criteria. It must also contain a **Study goal** section copied from the confirmed intake: the goal, its success criteria, and the lessons that address each criterion.
 3. Define the learner profile, prerequisites, outcomes, and recommended sequence.
 4. Break the topic into lessons that each fit one focused study session.
 5. For every lesson include: objectives, prerequisites, intuition, a useful analogy with limits, key concepts, worked example, diagram or visual suggestion, practical activity, self-check questions, exercise, summary, and references.
@@ -39,7 +39,7 @@ Paths in this skill that point to skill files are relative to the folder that co
 
 The author of a chapter cannot be its mock student: the author already knows what every sentence means, so forced inferences and missing steps stay invisible. Every chapter review — including each re-review after `REVISE` — runs in a fresh context that has not seen the authoring work.
 
-Running this skill's chapter gate is the request for a reviewer. Where the harness requires the user's explicit consent before starting another agent, ask once per topic, before the first chapter review ("Each chapter is reviewed by a separate reviewer agent; may I start them?"), and treat a yes as covering every chapter and re-review of that topic.
+Running this skill's chapter gate is the request for a reviewer. Where the harness requires the user's explicit consent before starting another agent, ask once per topic, before the first chapter review ("Each chapter is reviewed by a separate reviewer agent; may I start them?"), and treat a yes as covering every chapter review, re-review, and final goal review of that topic.
 
 Start the reviewer with the first option your harness supports:
 
@@ -49,7 +49,7 @@ Start the reviewer with the first option your harness supports:
 | pi | A separate non-interactive process from the shell: `pi -p --no-session "$(cat <brief-file>)"`. |
 | Jas | A separate non-interactive run from the shell: `jas run "$(cat <brief-file>)"`, adding `--trust-project` and an `--approve` level if your setup needs them for the reviewer to read files and run code. |
 | Any other harness | Its subagent or background-agent tool; otherwise its own CLI in non-interactive mode as a separate process. |
-| None of the above works | Ask the user to run the brief in a fresh session, or to have a person review. Record the chapter as `PENDING_REVIEW`. |
+| None of the above works | Ask the user to run the brief in a fresh session, or to have a person review. Record the chapter or the final goal review as `PENDING_REVIEW`. |
 
 Write the reviewer brief from the recipe in `references/learner-review.md` (**Reviewer brief**). Save the reviewer's report as `topics/<topic-slug>/reviews/<lesson-file-stem>-review.md` (re-reviews: `-review-2.md`, `-review-3.md`, …) with the **Reviewer** section filled in.
 
@@ -64,7 +64,7 @@ A review you performed yourself is recorded as `reviewer: self`, and its gate ca
 | "All chapters passed, so the goal is met." | Chapter gates check each chapter on its own. Only the final goal review checks the whole path against the study goal. |
 | "It's late / the user wants both chapters today." | Report `PENDING_REVIEW` honestly rather than a `PASS` you did not earn. |
 
-Red flags — stop and start an independent reviewer: you are about to fill in the review report yourself; you are drafting chapter N+1 while chapter N has no independent `PASS`; you edited a chapter after its review and are about to mark it `PASS`.
+Red flags — stop and start an independent reviewer: you are about to fill in the review report yourself; you are drafting chapter N+1 while chapter N has no independent `PASS`; you edited a chapter after its review and are about to mark it `PASS`; you are about to write `final-goal-review.md` yourself.
 
 ## Narrative planning template
 

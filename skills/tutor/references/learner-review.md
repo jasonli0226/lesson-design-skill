@@ -143,7 +143,7 @@ Chapter gates check one chapter at a time. Only the final goal review checks the
 
 **When.** After the last chapter has an independent `PASS`, and again after any revision it triggers.
 
-**Who.** An independent reviewer, started the same way as a chapter reviewer (see **Independent learner review** in `../SKILL.md`). A final review performed by the author is recorded as `reviewer: self` and its verdict can be at most `PENDING_REVIEW`, never `GOAL_MET`.
+**Who.** An independent reviewer, started the same way as a chapter reviewer (see **Independent learner review** in `../SKILL.md`). A final review performed by the author is recorded as `reviewer: self` and always records the verdict `PENDING_REVIEW`, never `GOAL_MET`, `GOAL_PARTIAL`, or `GOAL_NOT_MET`; list any gaps it found under **Gaps across chapters**.
 
 **Brief.** Write it as `reviews/final-goal-brief.md` with these parts, in this order:
 

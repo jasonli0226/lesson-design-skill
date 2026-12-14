@@ -39,7 +39,7 @@ How to present the choices depends on the harness:
 
 Ask in this order. Adapt the wording to the topic, and skip any question that is already answered or whose answer would not change the outline.
 
-1. **Study goal.** What the learner should be able to do when they finish, as an observable action. Options vary the end capability (understand and explain, use day to day, build something, teach others, pass a named exam). Always ask this first.
+1. **Study goal.** What the learner should be able to do when they finish, as an observable action. Options vary the end capability (understand and explain, use day to day, build something, teach others, pass a named exam). Ask this first. If the request already states the goal, do not ask it again: state the assumed goal in one line, then ask about what the goal leaves open, such as its scope, or go on to the next question.
 2. **Lesson level.** Where the lessons start and how hard they get. Describe each option by what the learner can already do in this topic, not by a label.
 3. **Time.** Total study hours, and the length of one sitting. Options pair a total with a matching scope (for example "about 6 hours over two weeks, 45-minute sessions: core workflow only").
 4. **Prior knowledge and tools.** Concepts, languages, mathematics, and software the learner already has. Options name the likely starting points for this topic.
