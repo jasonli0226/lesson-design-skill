@@ -54,3 +54,4 @@ Before considering a topic complete:
 - Check that the learning path has a sensible prerequisite order.
 - If HTML is published, check semantic landmarks, heading order, keyboard access, focus visibility, responsive layout, contrast, image alt text, code-block copy fallback, and Mermaid rendering plus source/text fallback.
 - Review the publication through a local HTTP server when browser modules or CDN-backed diagram rendering are used; do not validate only with `file://`.
+- Have each chapter's generated HTML reviewed by an independent mock student (a fresh agent context or a person, never the author) before drafting the next chapter, and again after every revision. See the tutor skill's "Independent learner review".

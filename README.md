@@ -10,7 +10,7 @@ A skill and workflow for building research-backed lessons and lectures with an a
 4. **Lesson writing.** The tutor skill writes numbered Markdown lessons: objectives, intuition, worked examples, activities, self-checks, exercises, summaries and references.
 5. **Visuals.** Add diagrams (Mermaid, SVG, or self-contained HTML visuals), using the vendored `diagram-design` skill for branded diagrams.
 6. **Publish HTML.** Regenerate the student-facing HTML site from the Markdown after every content change.
-7. **Review gate.** Check the generated HTML: static publication checks, a mock-student review, and browser checks through a local HTTP server. A chapter moves on only on `PASS`; if browser checks were not run, the result is `STATIC_PASS` or `PENDING_BROWSER`, not `PASS`.
+7. **Review gate.** Check each chapter's generated HTML before drafting the next one: static publication checks, browser checks through a local HTTP server, and a mock-student review by an **independent reviewer**: a subagent in Claude Code, a separate `pi -p` or `jas run` process in pi and Jas, or a person. A chapter moves on only on `PASS`. If browser checks were not run, the result is `STATIC_PASS` or `PENDING_BROWSER`; if no independent review covered the latest HTML (including when the author reviewed it), the result is `PENDING_REVIEW`. None of these is `PASS`.
 
 ## Layout
 
