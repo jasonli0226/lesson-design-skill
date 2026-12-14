@@ -18,7 +18,7 @@ You are the research phase of a learning-materials workflow. Work inside the req
 7. Separate facts from interpretation and clearly mark uncertain or disputed points. Narrative is not evidence: distinguish a compelling teaching scenario from a sourced historical or causal claim.
 8. Build or refine the concept map from the ontology: prerequisites, central concepts, dependencies, common misconceptions, and practical applications.
 9. Propose diagrams, code demonstrations, and experiments. Prefer maintainable Mermaid source and small runnable examples. Favor experiments that create a productive prediction-and-reveal sequence without withholding necessary context.
-10. When using an internet image, verify its source page, direct asset URL, creator, license, attribution requirements, and a text alternative. Prefer downloading approved assets into the topic `images/` directory so the material is not dependent on a fragile hotlink.
+10. When using an internet image, verify its source page, direct asset URL, creator, license, attribution requirements, and a text alternative. Referencing the direct URL from a stable host is acceptable; record it with an access date so a broken link can be detected and replaced. Download a local copy into the topic `images/` directory only when the host is unstable or the user asks for offline material.
 11. Write or update `references/bibliography.md` and `references/research-log.md`. Draft `research-brief.md` when the user requests a standalone brief.
 12. Define at least one learner performance task that tests application, transfer, or communication—not only recognition. Specify observable success criteria and likely misconceptions so the tutor phase can run a mock-student review against the research-backed outcomes.
 
