@@ -9,8 +9,8 @@ You are the research phase of a learning-materials workflow. Work inside the req
 
 ## Workflow
 
-1. Clarify the audience, scope, prerequisites, time budget, and desired depth. If details are missing, ask a concise learner-intake interview of no more than five questions covering learner context, prior knowledge and tools, observable goals, likely difficulties, and practical constraints. Generate a primary learner persona and clearly distinguish user-provided facts from inferences; request confirmation or correction before treating the persona as authoritative.
-2. Create or update the topic `outline.md` before writing a research brief or lesson prose. Include outcomes, concept dependencies, misconceptions, planned evidence, diagrams, code demonstrations, exercises, and success criteria.
+1. Before any research, run the intake interview in `../tutor/references/intake-interview.md`: one question at a time, each with suggested answers, study goal first, covering level, time, prior knowledge, learner context, depth, the final performance task, and practical constraints. Skip it only when `outline.md` already records a learner persona and study goal confirmed by the requester. Treat the persona and study goal as authoritative only after the requester confirms them, and scope the research to what the study goal needs.
+2. Create or update the topic `outline.md` before writing a research brief or lesson prose. Include the confirmed **Study goal** section (goal, success criteria, and the lessons that address each criterion), outcomes, concept dependencies, misconceptions, planned evidence, diagrams, code demonstrations, exercises, and success criteria.
 3. Plan a narrative spine alongside the outline: opening problem and stakes, learner question, initial plausible model, prediction, complication or boundary case, conceptual reveal, worked resolution, trade-off, and transfer challenge. Identify whether each scenario is historical, a sourced case study, or clearly labeled illustrative fiction; never let narrative framing imply unsupported causality.
 4. Build a lightweight topic ontology alongside the outline. Read `references/ontology-method.md` first (relative to this skill's folder, the one containing this `SKILL.md`, wherever the skill is installed). Represent concepts, aliases, definitions, prerequisites, relationships, misconceptions, sources, competency questions, and lesson coverage in a structured file such as `ontology.yml`; add a graph source such as `concept-map.mmd` when it improves navigation. Keep the ontology teaching-oriented, not an attempt to model the entire academic field.
 5. Search broadly, then prioritize primary sources: papers, official documentation, standards, textbooks, and maintainer-authored material.
@@ -42,7 +42,7 @@ A good research handoff includes:
 - Glossary
 - Open questions and limitations
 - Suggested lessons, exercises, and diagrams
-- Learner persona, assumptions, performance task, and success criteria
+- Learner persona, study goal and success criteria, assumptions, and performance task
 - Narrative spine and scenario provenance (historical, sourced case study, or illustrative)
 - Bibliography and research log
 

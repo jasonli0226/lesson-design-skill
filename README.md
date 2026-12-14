@@ -4,8 +4,8 @@ A skill and workflow for building research-backed lessons and lectures with an a
 
 ## Workflow
 
-1. **Learner intake.** When the audience is underspecified, run a short interview (at most five questions) and confirm a learner persona before planning.
-2. **Outline gate.** Write `outline.md` (learner profile, prerequisites, outcomes, lesson sequence, misconceptions, planned evidence, exercises, success criteria) and agree it before drafting lesson prose.
+1. **Intake interview.** Before research or planning, the agent interviews the requester one question at a time, and every question comes with suggested answers to pick from (one recommended) or answer freely. The study goal comes first, then lesson level, study time, prior knowledge, learner context, depth, final project and practical constraints. There is no fixed number of questions, and anything the request already says is not asked again. The requester confirms a learner persona and a study goal with observable success criteria.
+2. **Outline gate.** Write `outline.md` (learner profile, study goal and success criteria, prerequisites, outcomes, lesson sequence, misconceptions, planned evidence, exercises, success criteria) and agree it before drafting lesson prose.
 3. **Ontology and sources.** Build a lightweight ontology (`ontology.yml`, concept map) with the researcher skill, then research claims from primary sources and record them in `references/bibliography.md` and `references/research-log.md`.
 4. **Lesson writing.** The tutor skill writes numbered Markdown lessons: objectives, intuition, worked examples, activities, self-checks, exercises, summaries and references.
 5. **Visuals.** Plan a visual inventory per lesson and build explanatory diagrams with the vendored `diagram-design` skill (static SVG in the lesson skin, readable on a phone), plus generated charts and credited external images. Mermaid is for drafts only.
