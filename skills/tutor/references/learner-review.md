@@ -1,28 +1,6 @@
-# Learner intake and mock-student review
+# Mock-student review
 
-Use this protocol when the intended learner is not already explicit or when a topic has a substantial draft.
-
-## Learner-intake interview
-
-Ask no more than five questions:
-
-1. Who is the learner, and in what context will they use this material?
-2. What concepts, tools, languages, or workflows do they already know?
-3. What should they be able to do after the lesson? State this as an observable action.
-4. Where are they likely to struggle: prerequisites, terminology, abstraction, mathematics, implementation, or motivation?
-5. What constraints matter: time, software, language, accessibility, assessment, or delivery format?
-
-Generate a primary persona with these fields:
-
-- background and context;
-- explicit prior knowledge;
-- inferred assumptions, clearly labeled;
-- goal and observable outcome;
-- constraints;
-- likely misconceptions;
-- review task and success criteria.
-
-If the audience is broad, add a boundary persona below and above the target level. Do not optimize for multiple audiences by making the lesson vague. Ask the requester to confirm or edit the generated persona before using it as the review basis.
+Use this protocol when a topic has a substantial draft. The learner persona and study goal it reviews against come from the intake interview in `intake-interview.md`, confirmed by the requester and recorded in `outline.md`.
 
 ## Mock-student protocol
 
