@@ -13,10 +13,13 @@ This repository contains research-backed learning materials. Each topic should h
 - `skills/` — project-local Pi skills.
 - `topics/<topic-slug>/` — one self-contained learning topic.
 - `topics/<topic-slug>/lessons/` — numbered lessons in learning order.
-- `topics/<topic-slug>/diagrams/` — Mermaid source and exported diagrams.
-- `topics/<topic-slug>/images/` — local images with attribution or license notes.
+- `topics/<topic-slug>/visuals/` — diagram-design HTML sources for lesson diagrams.
+- `topics/<topic-slug>/diagrams/` — concept-map and draft sources (Mermaid allowed here).
+- `topics/<topic-slug>/images/` — exported diagram SVGs, generated charts, and local copies of external images with attribution or license notes.
 - `topics/<topic-slug>/references/` — bibliography, source notes, and research log.
 - `topics/<topic-slug>/exercises/` — exercises, projects, and answer keys.
+- `topics/<topic-slug>/code/` — runnable lesson code and data scripts.
+- `topics/<topic-slug>/reviews/` — reviewer briefs, independent review reports, and reviewer scratch work (author-only; not published to the student site).
 
 ## Research standards
 
@@ -25,8 +28,8 @@ This repository contains research-backed learning materials. Each topic should h
 3. Record title, author or organization, publication date, URL, and access date for web sources.
 4. Distinguish established facts, interpretations, and open questions.
 5. Do not invent citations, statistics, quotations, or diagrams.
-6. Cite image sources and licenses. Prefer self-authored diagrams in Mermaid or SVG when possible.
-7. For external images, verify reuse rights, record the source page and direct asset URL, include attribution, and write useful alt text. Prefer local copies over fragile hotlinks.
+6. Cite image sources and licenses. Prefer self-authored diagrams built with the diagram-design skill and published as static SVG; use Mermaid only for drafts.
+7. For external images, verify reuse rights, record the source page, direct asset URL, and access date, include attribution in the caption, and write useful alt text. Referencing the direct URL from a stable host is the default; keep a local copy when the host is unstable or offline material is required.
 8. When sources disagree, explain the disagreement rather than silently choosing one.
 
 ## Authoring and output standards
@@ -58,3 +61,4 @@ Before considering a topic complete:
 - Check that the learning path has a sensible prerequisite order.
 - If HTML is published, check semantic landmarks, heading order, keyboard access, focus visibility, responsive layout, contrast, image alt text, code-block copy fallback, and Mermaid rendering plus source/text fallback.
 - Review the publication through a local HTTP server when browser modules or CDN-backed diagram rendering are used; do not validate only with `file://`.
+- Have each chapter's generated HTML reviewed by an independent mock student (a fresh agent context or a person, never the author) before drafting the next chapter, and again after every revision. See the tutor skill's "Independent learner review".

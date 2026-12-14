@@ -1,8 +1,16 @@
+<!-- diagram-design-profile
+name: Tutor lesson skin
+slug: tutor
+source-url: none
+created: 2026-12-15
+updated: 2026-12-15
+notes: Derived from skills/tutor/assets/styles.css for lesson-design-skill
+-->
 # Style Guide
 
 **The single source of truth for colors, typography, and tokens.** Every diagram draws from this — not from hex values inlined in other reference files. If you want to change the visual skin of Diagram Design, change this file.
 
-Default skin is a cool editorial palette — white-smoke paper, jet-black ink, burnt-tangerine accent, blue-slate muted. It's designed to look good out of the box; swap these values (or run [`onboarding.md`](onboarding.md)) and every new diagram inherits the new skin without touching any type-specific logic.
+This project's skin matches the tutor lesson stylesheet: cool off-white paper, navy ink, brand-blue accent, slate muted (the upstream editorial skin ships unchanged in [`default-style-guide.md`](default-style-guide.md), the source of the `default` profile). Like any skin, swap these values (or run [`onboarding.md`](onboarding.md)) and every new diagram inherits the new skin without touching any type-specific logic.
 
 To generate your own from a website URL, see [`onboarding.md`](onboarding.md).
 
@@ -10,25 +18,27 @@ To generate your own from a website URL, see [`onboarding.md`](onboarding.md).
 
 ## Tokens
 
+> **Project skin (lesson-design-skill):** these tokens are derived from the tutor stylesheet, `../../tutor/assets/styles.css` (relative to this file), so lesson diagrams look native in published lessons. `accent` is the tutor brand blue; `link` is the tutor amber darkened from 3.45:1 to 5.61:1 so it can carry text. Light-skin contrast on `paper`: ink 15.42, muted 6.01, soft 5.46, accent 6.66, link 5.61. Dark-skin contrast on `paper`: ink 15.42, muted 9.75, soft 6.62, accent 7.55, link 8.38. The upstream skin ships unchanged in [`default-style-guide.md`](default-style-guide.md) and is the source of the `default` profile (see [`profiles.md`](profiles.md)). The font source is `system` so diagrams embedded as `<img>` in lessons render without a network request.
+
 ### Semantic roles
 
 Every token is referred to by **semantic role**, not by its hex value. Type references (`type-*.md`) and SKILL.md say `accent`, not `#bf4520`.
 
 | Role | Purpose | Default (light) | Default (dark) |
 |---|---|---|---|
-| `paper` | Page background, default node fill | `#f5f5f5` (white-smoke) | `#2d3142` (jet-black) |
-| `paper-2` | Diagram container bg, secondary fill | `#ececec` | `#393e53` |
-| `ink` | Primary text, primary stroke | `#2d3142` (jet-black) | `#f5f5f5` (white-smoke) |
+| `paper` | Page background, default node fill | `#f7f9fc` (tutor paper) | `#172033` (tutor ink) |
+| `paper-2` | Diagram container bg, secondary fill | `#eef2f8` | `#222d44` |
+| `ink` | Primary text, primary stroke | `#172033` (tutor ink) | `#f7f9fc` (tutor paper) |
 | `ink-strong` | High-contrast text on warm accent fills | `#111111` | `#111111` |
-| `muted` | Secondary text, default arrow stroke | `#4f5d75` (blue-slate) | `#bfc0c0` (silver) |
-| `soft` | Sublabels, boundary labels | `#5a6580` | `#949eb2` |
-| `rule` | Hairline borders | `rgba(45,49,66,0.12)` | `rgba(245,245,245,0.12)` |
-| `rule-solid` | Stronger borders, baselines | `#bfc0c0` (silver) | `rgba(191,192,192,0.25)` |
-| `accent` | Focal / 1–2 max per diagram | `#bf4520` (burnt-tangerine) | `#f08a59` |
-| `accent-tint` | Fill for accent-bordered boxes | `rgba(191,69,32,0.08)` | `rgba(240,138,89,0.10)` |
-| `link` | HTTP/API calls, external arrows | `#2e5aa8` | `#739fdf` |
+| `muted` | Secondary text, default arrow stroke | `#536078` (tutor muted) | `#c0c9d8` |
+| `soft` | Sublabels, boundary labels | `#5a6680` | `#9aa6bb` |
+| `rule` | Hairline borders | `rgba(23,32,51,0.12)` | `rgba(247,249,252,0.12)` |
+| `rule-solid` | Stronger borders, baselines | `#c5cfdd` (tutor line, darkened) | `rgba(192,201,216,0.25)` |
+| `accent` | Focal / 1–2 max per diagram | `#2457a6` (tutor brand blue) | `#8fb2ec` |
+| `accent-tint` | Fill for accent-bordered boxes | `rgba(36,87,166,0.08)` | `rgba(143,178,236,0.10)` |
+| `link` | HTTP/API calls, external arrows | `#8a5a12` (tutor amber, darkened) | `#e3b263` |
 
-> **Brand palette source:** this skin maps to a five-color brand palette: `jet-black #2d3142`, `silver #bfc0c0`, `white-smoke #f5f5f5`, `atomic-tangerine`, `blue-slate #4f5d75`. The light `accent` is not the raw brand tangerine. Raw atomic-tangerine reads 2.86:1 on `paper`, too faint for an arrow or a label, so the skin uses `#bf4520`, the same hue darkened until it clears 4.5:1 as text. The `soft`, `rule`, and `link` tokens are derived (a darker slate, ink at opacity, and a saturated variant in the blue-slate hue family) to cover roles the brand palette doesn't name directly. Every derived value is held to the contrast contract below.
+> **Upstream brand palette source (the `default` profile, not the current skin):** the shipped skin maps to a five-color brand palette: `jet-black #2d3142`, `silver #bfc0c0`, `white-smoke #f5f5f5`, `atomic-tangerine`, `blue-slate #4f5d75`. The light `accent` is not the raw brand tangerine. Raw atomic-tangerine reads 2.86:1 on `paper`, too faint for an arrow or a label, so the skin uses `#bf4520`, the same hue darkened until it clears 4.5:1 as text. The `soft`, `rule`, and `link` tokens are derived (a darker slate, ink at opacity, and a saturated variant in the blue-slate hue family) to cover roles the brand palette doesn't name directly. Every derived value is held to the contrast contract below.
 
 ### Contrast contract
 
@@ -105,7 +115,7 @@ A self-contained palette for the terminal-window primitive (see [primitive-termi
 
 The font source decides whether a diagram makes any network request. It is a skin setting, so a saved profile carries it too.
 
-Font source: `web`
+Font source: `system`
 
 | Value | What ships | Network |
 |---|---|---|

@@ -41,6 +41,23 @@ The reviewer should:
 
 The reviewer must not treat fluent prose or recognition of the explanation as evidence of mastery. Prefer application, transfer, and communication tasks.
 
+## Reviewer brief
+
+The reviewer is a fresh agent context or a person who did not write the chapter (see **Independent learner review** in `../SKILL.md`). It knows only what the brief gives it. Write the brief as a file (for example `reviews/<lesson-file-stem>-brief.md`) so the same text can be passed to a subagent tool, `pi -p`, `jas run`, or a person.
+
+The brief contains these parts, in this order:
+
+1. **Role.** "You are a mock student for one chapter. You did not write it. Review it using the protocol in `<absolute path to this file>`."
+2. **Persona.** The confirmed learner persona, copied from `outline.md`: explicit facts and labelled inferences.
+3. **Chapter.** The absolute path or local URL of the chapter's generated HTML page, and the paths of earlier chapters' HTML it may consult as the learner would.
+4. **Order of work.** Read the chapter in order; attempt each checkpoint and exercise before opening its hints, `<details>` answers, or the answer key; only then open the answer key at `<path>`. Run the chapter's code if the stated runtime is available, and report any output that differs from the stated expected output. Name a scratch folder for the reviewer's own files (for example `reviews/scratch/`) and tell it not to read the topic's Markdown sources, solution files, earlier reviews, or any session or scratch files it did not create.
+5. **Performance task.** The chapter-level artifact the reviewer must produce, with its success criteria.
+6. **Output.** Write the report to `<absolute path>/reviews/<lesson-file-stem>-review.md` (for a re-review, `-review-2.md`, `-review-3.md`, … so earlier reports are kept) using the **Review report** template below, and fill in the **Reviewer** section. Reply with the gate decision and the report path.
+
+The brief does not include the chapter's Markdown, the author's notes, a summary of the chapter, or known issues. The reviewer must meet the chapter the way a student does.
+
+For a re-review after `REVISE`, write a new brief for the regenerated HTML and start a new reviewer. Number the files so the earlier report is kept (`<lesson-file-stem>-review-2.md`, `-brief-2.md`, and so on). The earlier report may be listed as context only after the new reviewer has finished its own read-through.
+
 ## Scoring rubric
 
 Use 1–5 scores and include evidence for every score:
@@ -71,7 +88,7 @@ A numerical score is diagnostic, not empirical evidence of real learner performa
 
 Use the review to make a release decision, not merely to calculate an average. Record separate statuses for `content`, `static publication`, and `browser publication`; the overall chapter status is the least-complete of these gates.
 
-Use `STATIC_PASS` when source and generated HTML pass static inspection but no real browser check was performed. Use `PENDING_BROWSER` when the content and static checks pass but browser verification is still outstanding. Neither status is a final publication `PASS`.
+Use `STATIC_PASS` when source and generated HTML pass static inspection but no real browser check was performed. Use `PENDING_BROWSER` when the content and static checks pass but browser verification is still outstanding. Use `PENDING_REVIEW` when no independent mock-student review has covered the latest generated HTML, including when the only review was performed by the author (`reviewer: self`). None of these statuses is a final `PASS`.
 
 - **PASS** — The learner can achieve the stated minimum outcomes in the generated HTML; no critical accuracy, prerequisite, accessibility, rendering, navigation, or exercise defects remain. Non-blocking improvements may remain in the backlog.
 - **REVISE** — The chapter is broadly sound, but one or more important objectives, explanations, exercises, or transfer tasks need improvement. Update the content and run the reviewer again.
@@ -92,6 +109,12 @@ Record non-blocking findings in an improvement backlog with priority, rationale,
 
 ```markdown
 # Student review
+
+## Reviewer
+- Independence: subagent | separate process | person | self
+- Started with: (tool or command, e.g. Agent tool, `pi -p --no-session`, `jas run`)
+- Context given: (brief path; confirm it excluded Markdown and author notes)
+- HTML reviewed: (path or URL, and when it was generated)
 
 ## Persona and task
 - Profile:
@@ -118,9 +141,10 @@ Record non-blocking findings in an improvement backlog with priority, rationale,
 ## Confidence and limitations
 
 ## Gate decision
-- PASS
+- PASS (only when Independence is not `self`)
 - REVISE
 - BLOCKED
+- PENDING_REVIEW
 
 ## Improvement backlog
 | Priority | Finding | Rationale | Suggested revision | Re-review required? |

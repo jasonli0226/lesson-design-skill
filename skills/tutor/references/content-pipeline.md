@@ -27,7 +27,7 @@ Do not draft the full lesson until the outline and ontology are coherent. If res
 
 Research claims, diagrams, code APIs, and external images. Prefer primary and official sources. Record source URL, creator, publication date, access date, license, and the claim or asset supported. Never use an image merely because its URL is reachable; verify permission or use a clearly licensed source.
 
-For remote images, preserve the source page URL, direct asset URL, attribution, license, and a local fallback or alt-text description. Prefer downloading approved assets into `images/` so lessons do not break when a remote URL changes.
+For external images, preserve the source page URL, direct asset URL, attribution, license, access date, and an alt-text description. Reference the direct URL from a stable host by default; keep a local copy in `images/` only when the host is unstable or offline material is required. Recheck external URLs before each publication.
 
 ### Phase 3 — Teaching draft
 
@@ -43,7 +43,7 @@ Render Markdown into semantic HTML using the reusable template and stylesheet. F
 - `pre > code` for code, with a visible language/runtime label, readable overflow behavior, a keyboard-accessible copy affordance, a live status message, and a manual-copy fallback;
 - `details > summary` for optional hints and answer keys;
 - text alternatives for every visual;
-- Mermaid diagrams rendered with a pinned or locally bundled Mermaid version when JavaScript is available, plus an expandable source view and prose fallback when it is not;
+- explanatory diagrams built with the diagram-design skill and embedded as static SVG sized so that, scaled to a 360px-wide column, sans-serif labels stay at least 11px and monospace labels at least 13px, with alt text and a prose explanation; Mermaid only in drafts, replaced before review;
 - Interactive Cytoscape.js, React Flow, JointJS, or D3 visuals only when interaction adds learning value; keep graph/data input separate, pin versions, and provide static and text fallbacks;
 - Apply the topic's `visuals/diagram-guidelines.md` when available: check first-viewport readability, generous node padding, restrained arrowheads, minimal crossings, and unambiguous reading direction;
 - For branded SVG/HTML diagrams, consult `../../diagram-design/SKILL.md` (relative to this file) and its relevant type references; preserve its style-guide gate, complexity budget, orthogonal connector rules, and geometry validation requirements;
