@@ -145,18 +145,18 @@ Chapter gates check one chapter at a time. Only the final goal review checks the
 
 **Who.** An independent reviewer, started the same way as a chapter reviewer (see **Independent learner review** in `../SKILL.md`). A final review performed by the author is recorded as `reviewer: self` and always records the verdict `PENDING_REVIEW`, never `GOAL_MET`, `GOAL_PARTIAL`, or `GOAL_NOT_MET`; list any gaps it found under **Gaps across chapters**.
 
-**Brief.** Write it as `reviews/final-goal-brief.md` with these parts, in this order:
+**Brief.** Write it as `reviews/final-goal-brief.md` (re-reviews: `final-goal-brief-2.md`, `-3.md`, …, so earlier briefs are kept) with these parts, in this order:
 
 1. **Role.** "You are a mock student who has studied the whole topic. You did not write it. Judge whether the study goal is met, using the **Final goal review** protocol in `<absolute path to this file>`."
 2. **Persona and study goal.** The confirmed persona, the goal, and every success criterion, copied from `outline.md`.
 3. **Topic.** The absolute paths or local URLs of every chapter's generated HTML, in order.
-4. **Order of work.** Study the chapters in order as the persona would, then attempt the topic's performance task without opening answer keys first. Apply the same source rules as chapter brief part 4: a scratch folder for the reviewer's own files, and no Markdown sources, solution files, earlier reviews, or author notes.
+4. **Order of work.** Study the chapters in order as the persona would, then attempt the topic's performance task. Do not open answer keys or solution pages until the attempt is finished; knowledge found only in an answer key counts as a gap, not as taught. Apply the same source rules as chapter brief part 4: a scratch folder for the reviewer's own files, and no Markdown sources, solution files, earlier reviews, or author notes.
 5. **Performance task.** The topic-level task from the outline's **Study goal** section.
 6. **Output.** Write the report to `<absolute path>/reviews/final-goal-review.md` (re-reviews: `final-goal-review-2.md`, `-3.md`, …) using the template below. Reply with the verdict and the report path.
 
 **Verdict.** Rule on each success criterion separately, with evidence from the reviewer's own performance-task work and the chapters:
 
-- **GOAL_MET** — every success criterion is met, and the performance task was completed from the published material alone.
+- **GOAL_MET** — every success criterion is met, and the performance task was completed from the published chapters alone, without answer keys.
 - **GOAL_PARTIAL** — some criteria are met; others are missing, too thin, or need knowledge the material does not teach.
 - **GOAL_NOT_MET** — the learner could not complete the performance task, or most criteria are not met.
 

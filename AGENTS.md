@@ -59,4 +59,4 @@ Before considering a topic complete:
 - If HTML is published, check semantic landmarks, heading order, keyboard access, focus visibility, responsive layout, contrast, image alt text, code-block copy fallback, and Mermaid rendering plus source/text fallback.
 - Review the publication through a local HTTP server when browser modules or CDN-backed diagram rendering are used; do not validate only with `file://`.
 - Have each chapter's generated HTML reviewed by an independent mock student (a fresh agent context or a person, never the author) before drafting the next chapter, and again after every revision. See the tutor skill's "Independent learner review".
-- Check the study goal's success criteria with an independent final goal review after the last chapter passes; the topic is complete only on `GOAL_MET`. See the tutor skill's "Final goal review".
+- Check the study goal's success criteria with an independent final goal review after the last chapter passes; the topic is complete only on `GOAL_MET`. See **Final goal review** in the tutor skill's `references/learner-review.md`.

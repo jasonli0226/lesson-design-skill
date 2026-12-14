@@ -1,6 +1,6 @@
 # Intake interview
 
-Interview the requester before any research, ontology, or `outline.md`. The interview decides what the topic is for, so research and planning can be checked against it. The study goal is the anchor: it is asked first, recorded in the outline with observable success criteria, and checked by the final goal review (see **Final goal review** in `learner-review.md`).
+Interview the requester before any research, ontology, or `outline.md`. The interview decides what the topic is for, so research and planning can be checked against it. The study goal is the anchor: it is asked first, recorded in the outline with observable success criteria, and checked by the final goal review (see **Final goal review** in `learner-review.md`, in the same folder as this file).
 
 ## When to run
 
@@ -42,7 +42,7 @@ Ask in this order. Adapt the wording to the topic, and skip any question that is
 1. **Study goal.** What the learner should be able to do when they finish, as an observable action. Options vary the end capability (understand and explain, use day to day, build something, teach others, pass a named exam). Ask this first. If the request already states the goal, do not ask it again: state the assumed goal in one line, then ask about what the goal leaves open, such as its scope, or go on to the next question.
 2. **Lesson level.** Where the lessons start and how hard they get. Describe each option by what the learner can already do in this topic, not by a label.
 3. **Time.** Total study hours, and the length of one sitting. Options pair a total with a matching scope (for example "about 6 hours over two weeks, 45-minute sessions: core workflow only").
-4. **Prior knowledge and tools.** Concepts, languages, mathematics, and software the learner already has. Options name the likely starting points for this topic.
+4. **Prior knowledge, tools, and likely difficulties.** Concepts, languages, mathematics, and software the learner already has, and where they are likely to struggle (prerequisites, terminology, abstraction, mathematics, implementation, or motivation). Options name the likely starting points for this topic and the difficulty each brings. The answer feeds the persona's likely misconceptions.
 5. **Learner context.** Who the learner is and where they will use this (self-study, a team, a class, a job task).
 6. **Depth versus breadth.** A few ideas in depth, or a wide survey. Options name what each choice keeps and drops for this topic.
 7. **Final project or performance task.** What the learner produces to show the goal is met (a working program, an explanation to a peer, a presentation, a solved set of problems). Options must test application, transfer, or communication, not only recognition.
@@ -65,7 +65,7 @@ Write up the result for the requester to confirm before research starts. It has 
 - inferred assumptions, clearly labeled;
 - goal and observable outcome;
 - constraints;
-- likely misconceptions;
+- likely misconceptions (from question 4; label any you inferred);
 - review task and success criteria.
 
 Separate what the requester said from what you inferred. If the audience is broad, add a boundary persona below and above the target level. Do not optimize for multiple audiences by making the lesson vague.
