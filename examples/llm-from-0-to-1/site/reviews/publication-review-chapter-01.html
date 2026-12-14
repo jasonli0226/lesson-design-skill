@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Publication Review Chapter 01 · LLMs from 0 to 1</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header"><div class="shell"><p class="eyebrow">LLMs from 0 to 1</p><nav aria-label="Course navigation"><a href="../index.html">Course contents</a></nav></div></header><main id="main-content" class="shell"><article class="lesson"><h1 id="publication-focused-gate-report">Publication-focused gate report</h1>
+<h2 id="publication-gate-decision-pass">Publication gate decision: <strong>PASS</strong></h2>
+<p>No critical publication defects were found in the regenerated Chapter 1 HTML.</p>
+<h2 id="scope-inspected">Scope inspected</h2>
+<ul><li>Generated HTML: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html</code></li><li>Markdown source: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\lessons\01-next-token-prediction-and-training.md</code></li><li>Publisher: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\publish.py</code></li><li>Referenced local assets:</li></ul>
+<p>- <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\styles.css</code> - <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\index.html</code> - <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\references\bibliography.html</code> - <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\visuals\scores-to-probabilities.html</code> - <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\visuals\next-token-training.html</code></p>
+<h2 id="verification-results">Verification results</h2>
+<h3 id="practical-activity-output">Practical activity output</h3>
+<p>The practical activity now renders as a genuine <code>&lt;pre&gt;&lt;code&gt;</code> block:</p>
+<ul><li><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:108-113</code></li></ul>
+<p>The output includes the expected windowed sequence:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-text">[12] -&gt; 5
+[12, 5] -&gt; 9
+[12, 5, 9] -&gt; 9
+[5, 9, 9] -&gt; 3</code></pre></div>
+<p>No literal Markdown fence markers were found in the generated HTML. The publisher’s indented-list fence handling is implemented at:</p>
+<ul><li><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\publish.py:134-150</code></li></ul>
+<h3 id="citation-links-and-bibliography-anchors">Citation links and bibliography anchors</h3>
+<p>The lesson citation resolves to:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">html</span><button type="button" class="copy-button" data-copy="code-2">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-2" class="language-html">&lt;a href=&quot;../references/bibliography.html#1&quot;&gt;1&lt;/a&gt;</code></pre></div>
+<p>Evidence:</p>
+<ul><li>Citation link: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:122</code></li><li>Matching anchor: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\references\bibliography.html:3</code></li></ul>
+<p>The link target exists and the <code>#1</code> fragment resolves correctly.</p>
+<h3 id="content-and-visual-fallbacks">Content and visual fallbacks</h3>
+<p>Both embedded visuals remain present with local iframe sources, descriptive titles, captions, and lesson-level text alternatives:</p>
+<ul><li>Softmax visual and fallback:</li></ul>
+<p>- <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:44-45</code> - Local asset: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\visuals\scores-to-probabilities.html</code></p>
+<ul><li>Training-loop visual and fallback:</li></ul>
+<p>- <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:104-105</code> - Local asset: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\visuals\next-token-training.html</code></p>
+<p>The visual assets also contain their own text fallback paragraphs:</p>
+<ul><li><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\visuals\scores-to-probabilities.html:10</code></li><li><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\visuals\next-token-training.html:10</code></li></ul>
+<h3 id="code-blocks-and-copy-targets">Code blocks and copy targets</h3>
+<p>Static counts for the generated lesson:</p>
+<ul><li>9 generated code cards</li><li>9 copy buttons</li><li>9 corresponding <code>id="code-*"</code> targets</li><li>10 total <code>&lt;pre&gt;&lt;code&gt;</code> blocks, including the practical activity’s non-copyable expected-output block</li><li>No duplicate IDs</li><li>No copy button targeting a missing element</li></ul>
+<p>The publisher creates matching code IDs and <code>data-copy</code> targets at:</p>
+<ul><li><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\publish.py:98</code></li><li>Copy-handler logic: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\publish.py:165</code></li></ul>
+<h3 id="four-python-examples">Four Python examples</h3>
+<p>All four Python examples from the Markdown source compiled and executed successfully with Python 3.14 using only the standard library.</p>
+<p>Source locations:</p>
+<ul><li>Example 1: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\lessons\01-next-token-prediction-and-training.md:54-64</code></li><li>Example 2: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\lessons\01-next-token-prediction-and-training.md:84-94</code></li><li>Example 3: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\lessons\01-next-token-prediction-and-training.md:121-129</code></li><li>Example 4: <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\lessons\01-next-token-prediction-and-training.md:141-153</code></li></ul>
+<p>Observed outputs matched the documented expected outputs:</p>
+<ol><li><p>Shifted context–target pairs: matched.</p></li><li><p>Softmax probabilities: <code>[0.665, 0.245, 0.09]</code> and <code>1.0</code>; matched.</p></li><li><p>Negative log-likelihood values: <code>0.8 0.223</code> and <code>0.2 1.609</code>; matched.</p></li><li><p>Loss trajectory: all eight documented rows matched.</p></li></ol>
+<h3 id="html-and-local-link-checks">HTML and local-link checks</h3>
+<p>The generated lesson and referenced local HTML assets were parsed statically.</p>
+<p>Results:</p>
+<ul><li>No unclosed or mismatched HTML elements detected.</li><li>No duplicate IDs detected in the lesson.</li><li>All local <code>href</code> and <code>src</code> references resolved to existing files.</li><li>The bibliography fragment <code>#1</code> resolved.</li><li>The two visual iframe sources resolved.</li><li>The stylesheet and course-index links resolved.</li><li>No obvious malformed HTML or broken local links found.</li></ul>
+<h2 id="browser-and-assistive-technology-testing">Browser and assistive-technology testing</h2>
+<p>No real browser, visual-screen, keyboard, or screen-reader test was performed. This was a static inspection only.</p>
+<h2 id="non-blocking-improvements">Non-blocking improvements</h2>
+<ul><li><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:122</code> includes a MathJax CDN dependency. The raw escaped equations remain present as a fallback, but offline publication would not receive rendered equation typography.</li><li>A future validation pass could run the publication through a local HTTP server and perform browser-based responsive, keyboard, focus, iframe, and screen-reader-oriented checks.</li></ul></article></main><footer class="site-footer"><div class="shell"><p>Markdown is the canonical source. This HTML is a review publication.</p></div></footer><script>document.querySelectorAll('[data-copy]').forEach((button)=>button.addEventListener('click',async()=>{const text=document.getElementById(button.dataset.copy).textContent;const status=button.nextElementSibling;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();}button.textContent='Copied';status.textContent='Copied to clipboard';setTimeout(()=>{button.textContent='Copy';status.textContent='';},1400);}catch(error){status.textContent='Select and copy the code manually.';}}));</script></body></html>

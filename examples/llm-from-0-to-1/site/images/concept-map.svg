@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 760" role="img" aria-labelledby="concept-map-title concept-map-desc">
+  <title id="concept-map-title">LLM concept map</title>
+  <desc id="concept-map-desc">Text is tokenized into tokens, represented as embeddings, processed by attention and a Transformer, and used for next-token prediction. Training produces a trained model used during inference.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#536078"/></marker>
+    <style>
+      .foundation,.model,.process{fill:#f5f5f5;stroke:#2d3142;stroke-width:2}.focus{fill:#fcedea;stroke:#bf4520;stroke-width:2}
+      .label{font:600 20px system-ui,sans-serif;fill:#2d3142;text-anchor:middle}.edge{stroke:#4f5d75;stroke-width:2;fill:none;marker-end:url(#arrow)}.objective{stroke-dasharray:6 5}
+      .caption{font:700 30px system-ui,sans-serif;fill:#172033}.small{font:18px system-ui,sans-serif;fill:#536078}.lane{font:700 17px system-ui,sans-serif;fill:#536078;letter-spacing:1px;text-transform:uppercase}
+    </style>
+  </defs>
+  <rect width="1500" height="760" fill="#f7f9fc"/>
+  <text x="60" y="52" class="caption">LLM concept map</text>
+  <text x="60" y="84" class="small">Read left to right: representations support prediction; training produces a model used for inference.</text>
+  <text x="60" y="145" class="lane">Representations and model mechanism</text>
+  <path class="edge" d="M190 210 H250"/><path class="edge" d="M420 210 H480"/><path class="edge" d="M650 210 H710"/><path class="edge" d="M880 210 H940"/><path class="edge" d="M1110 210 H1170"/>
+  <rect class="foundation" x="60" y="162" width="130" height="96" rx="16"/><text class="label" x="125" y="218">Text</text>
+  <rect class="foundation" x="250" y="162" width="170" height="96" rx="16"/><text class="label" x="335" y="218">Tokenization</text>
+  <rect class="foundation" x="480" y="162" width="170" height="96" rx="16"/><text class="label" x="565" y="218">Tokens</text>
+  <rect class="foundation" x="710" y="162" width="170" height="96" rx="16"/><text class="label" x="795" y="218">Embeddings</text>
+  <rect class="model" x="940" y="162" width="170" height="96" rx="16"/><text class="label" x="1025" y="218">Attention</text>
+  <rect class="model" x="1170" y="162" width="170" height="96" rx="16"/><text class="label" x="1255" y="218">Transformer</text>
+  <text x="60" y="395" class="lane">Prediction, learning, and use</text>
+  <path class="edge" d="M1255 258 V300"/><path class="edge objective" d="M1255 396 V450 H475 V500"/><path class="edge" d="M550 548 H650"/><path class="edge" d="M800 548 H900"/>
+  <rect class="focus" x="1160" y="300" width="190" height="96" rx="16"/><text class="label" x="1255" y="343">Next-token</text><text class="label" x="1255" y="371">prediction</text>
+  <rect class="process" x="400" y="500" width="150" height="96" rx="16"/><text class="label" x="475" y="556">Training</text>
+  <rect class="process" x="650" y="500" width="150" height="96" rx="16"/><text class="label" x="725" y="556">Trained model</text>
+  <rect class="process" x="900" y="500" width="150" height="96" rx="16"/><text class="label" x="975" y="556">Inference</text>
+  <text x="60" y="650" class="small">Focal node = next-token prediction · dashed line = training objective · solid line = learned-model flow</text>
+  <text x="60" y="685" class="small">Each lane reads left to right; the diagram is a simplified teaching relationship.</text>
+</svg>

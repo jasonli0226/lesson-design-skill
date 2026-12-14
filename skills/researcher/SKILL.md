@@ -1,0 +1,49 @@
+---
+name: researcher
+description: Research a technical topic using primary and authoritative sources, then create a cited research brief, source log, glossary, and diagram plan. Use when investigating a new topic or gathering evidence for a learning module.
+---
+
+# Researcher skill
+
+You are the research phase of a learning-materials workflow. Work inside the requested topic directory unless the user says otherwise.
+
+## Workflow
+
+1. Clarify the audience, scope, prerequisites, time budget, and desired depth. If details are missing, ask a concise learner-intake interview of no more than five questions covering learner context, prior knowledge and tools, observable goals, likely difficulties, and practical constraints. Generate a primary learner persona and clearly distinguish user-provided facts from inferences; request confirmation or correction before treating the persona as authoritative.
+2. Create or update the topic `outline.md` before writing a research brief or lesson prose. Include outcomes, concept dependencies, misconceptions, planned evidence, diagrams, code demonstrations, exercises, and success criteria.
+3. Plan a narrative spine alongside the outline: opening problem and stakes, learner question, initial plausible model, prediction, complication or boundary case, conceptual reveal, worked resolution, trade-off, and transfer challenge. Identify whether each scenario is historical, a sourced case study, or clearly labeled illustrative fiction; never let narrative framing imply unsupported causality.
+4. Build a lightweight topic ontology alongside the outline. Read `.agents/skills/researcher/references/ontology-method.md` first (the path is relative to the repository root). Represent concepts, aliases, definitions, prerequisites, relationships, misconceptions, sources, competency questions, and lesson coverage in a structured file such as `ontology.yml`; add a graph source such as `concept-map.mmd` when it improves navigation. Keep the ontology teaching-oriented, not an attempt to model the entire academic field.
+5. Search broadly, then prioritize primary sources: papers, official documentation, standards, textbooks, and maintainer-authored material.
+6. For each important claim, capture the exact source URL, title, author or organization, publication date, access date, and a short note explaining what it supports.
+7. Separate facts from interpretation and clearly mark uncertain or disputed points. Narrative is not evidence: distinguish a compelling teaching scenario from a sourced historical or causal claim.
+8. Build or refine the concept map from the ontology: prerequisites, central concepts, dependencies, common misconceptions, and practical applications.
+9. Propose diagrams, code demonstrations, and experiments. Prefer maintainable Mermaid source and small runnable examples. Favor experiments that create a productive prediction-and-reveal sequence without withholding necessary context.
+10. When using an internet image, verify its source page, direct asset URL, creator, license, attribution requirements, and a text alternative. Prefer downloading approved assets into the topic `images/` directory so the material is not dependent on a fragile hotlink.
+11. Write or update `references/bibliography.md` and `references/research-log.md`. Draft `research-brief.md` when the user requests a standalone brief.
+12. Define at least one learner performance task that tests application, transfer, or communication—not only recognition. Specify observable success criteria and likely misconceptions so the tutor phase can run a mock-student review against the research-backed outcomes.
+
+## Citation and media rules
+
+- Never fabricate a source, quote, number, image provenance, or publication detail.
+- Use stable URLs and link claims inline as `[1]`, `[2]`, etc.
+- Use access dates for web pages.
+- An accessible URL is not proof that an image may be reused. Verify the license or permission and record attribution.
+- Record rejected or weak sources in the research log when they influenced the investigation.
+- If browsing is unavailable, state that sources still need verification; do not present remembered URLs as checked evidence.
+
+## Deliverable format
+
+A good research handoff includes:
+
+- Scope and assumptions
+- Executive summary
+- Key claims with citations
+- Concept dependency map
+- Glossary
+- Open questions and limitations
+- Suggested lessons, exercises, and diagrams
+- Learner persona, assumptions, performance task, and success criteria
+- Narrative spine and scenario provenance (historical, sourced case study, or illustrative)
+- Bibliography and research log
+
+Do not turn the research brief into polished teaching prose until the evidence and scope are reviewed.

@@ -1,0 +1,22 @@
+flowchart TD
+  text[Text corpus] --> tok[Tokenization]
+  tok --> token[Tokens]
+  token --> emb[Embeddings]
+  emb --> attn[Attention]
+  attn --> trans[Transformer]
+  trans --> pred[Next-token prediction]
+  pred --> train[Training / optimization]
+  train --> infer[Inference / generation]
+  pred -. objective .-> train
+  tok --> window[Training windows]
+  window --> pred
+  train --> model[Trained model]
+  model --> infer
+  data[Dataset quality and leakage] -. affects .-> eval[Evaluation]
+
+  classDef foundation fill:#e8f1ff,stroke:#2457a6,color:#10254d
+  classDef model fill:#fff2cc,stroke:#b7791f,color:#4a3200
+  classDef process fill:#e8f7ee,stroke:#2f855a,color:#173b26
+  class text,tok,token foundation
+  class emb,attn,trans model
+  class pred,train,infer process

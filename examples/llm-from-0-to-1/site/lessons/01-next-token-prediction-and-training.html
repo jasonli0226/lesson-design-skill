@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>01 Next Token Prediction And Training · LLMs from 0 to 1</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header"><div class="shell"><p class="eyebrow">LLMs from 0 to 1</p><nav aria-label="Course navigation"><a href="../index.html">Course contents</a></nav></div></header><main id="main-content" class="shell"><article class="lesson"><h1 id="01--how-is-next-token-prediction-trained">01 — How is next-token prediction trained?</h1>
+<blockquote><p><strong>Takeaway:</strong> Autoregressive language modeling turns a token sequence into many context–target examples. The model predicts a probability distribution for the next token, and cross-entropy supplies a training signal [1].</p></blockquote>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this lesson, you can:</p>
+<ul><li>construct shifted context–target pairs from a token sequence;</li><li>distinguish logits, probabilities, a target token, and loss;</li><li>calculate a simple negative log-likelihood value;</li><li>explain the roles of training, validation, and inference;</li><li>identify why lower loss does not guarantee factual or useful output.</li></ul>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Lesson 00, basic Python, and comfort with fractions, logarithms, and lists. The code uses Python 3.11+ and only the standard library.</p>
+<h2 id="the-motivating-question">The motivating question</h2>
+<p>A language model does not receive a label such as “this paragraph is good.” Instead, a training sequence can be turned into repeated small questions: given the tokens so far, which token comes next? This converts raw text into a measurable prediction task [1].</p>
+<h2 id="the-first-plausible-modeland-its-limit">The first plausible model—and its limit</h2>
+<p>A baseline could always predict the most frequent token. It might achieve some success on a repetitive dataset, but it ignores context. A better model produces a distribution that changes with the preceding tokens.</p>
+<p>The precise autoregressive task is:</p>
+<div class="math-display">\[
+P(x_t \mid x_1, x_2, \ldots, x_{t-1})
+\]</div>
+<p>The model estimates a probability distribution for the next token <code>x_t</code>, conditioned on earlier tokens. During generation, one token is selected from that distribution and appended to the context; the process repeats [1].</p>
+<h2 id="worked-example-shifting-a-sequence">Worked example: shifting a sequence</h2>
+<p>Suppose token IDs are:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-text">[12, 5, 9, 9, 3]</code></pre></div>
+<p>With a one-token shift, the inputs and targets are:</p>
+<table><thead><tr><th>Context</th><th>Target</th></tr></thead><tbody>
+<tr><td><code>[12]</code></td><td><code>5</code></td></tr>
+<tr><td><code>[12, 5]</code></td><td><code>9</code></td></tr>
+<tr><td><code>[12, 5, 9]</code></td><td><code>9</code></td></tr>
+<tr><td><code>[12, 5, 9, 9]</code></td><td><code>3</code></td></tr>
+</tbody></table>
+<p>In an implementation that uses fixed-width windows, the same alignment is often represented by two arrays: <code>inputs = [12, 5, 9, 9]</code> and <code>targets = [5, 9, 9, 3]</code>. The target is not the input shifted by a mysterious operation; it is the next token at each position.</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">python</span><button type="button" class="copy-button" data-copy="code-2">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-2" class="language-python"><span class="token-comment"># Python 3.11+; standard library only</span>
+sequence = [<span class="token-number">12</span>, <span class="token-number">5</span>, <span class="token-number">9</span>, <span class="token-number">9</span>, <span class="token-number">3</span>]
+<span class="token-keyword">for</span> end <span class="token-keyword">in</span> <span class="token-function">range</span>(<span class="token-number">1</span>, <span class="token-function">len</span>(sequence)):
+    context = sequence[:end]
+    target = sequence[end]
+    <span class="token-keyword">print</span>(context, <span class="token-string">&quot;-&gt;&quot;</span>, target)</code></pre></div>
+<p>Expected output:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-3">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-3" class="language-text">[12] -&gt; 5
+[12, 5] -&gt; 9
+[12, 5, 9] -&gt; 9
+[12, 5, 9, 9] -&gt; 3</code></pre></div>
+<h2 id="from-scores-to-probabilities">From scores to probabilities</h2>
+<p>A model commonly emits one score, called a <strong>logit</strong>, for each vocabulary item. A logit is an unrestricted score: it can be positive, negative, or zero, and it is not itself a probability. <strong>Softmax</strong> converts a list of logits into nonnegative probabilities that sum to one. It exponentiates each score and divides by the sum of all exponentiated scores:</p>
+<div class="math-display">\[
+\operatorname{softmax}(z_i) = \frac{e^{z_i}}{\sum_j e^{z_j}}
+\]</div>
+<figure class="embedded-visual"><iframe src="../visuals/scores-to-probabilities.html" title="How logits become probabilities through softmax" loading="lazy"></iframe><figcaption>How logits become probabilities through softmax. If the visual frame is unavailable, use the text alternative above.</figcaption></figure>
+<p><strong>Text alternative:</strong> Three illustrative logits, 2, 1, and 0, become probabilities of approximately 0.665, 0.245, and 0.090 through softmax. The probabilities sum to one; they are not semantic scores. This is a self-authored visual.</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">python</span><button type="button" class="copy-button" data-copy="code-4">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-4" class="language-python"><span class="token-comment"># Python 3.11+; standard library only</span>
+<span class="token-keyword">import</span> math
+
+logits = [<span class="token-number">2.0</span>, <span class="token-number">1.0</span>, <span class="token-number">0.0</span>]
+exponentials = [math.<span class="token-function">exp</span>(score) <span class="token-keyword">for</span> score <span class="token-keyword">in</span> logits]
+total = <span class="token-function">sum</span>(exponentials)
+probabilities = [value / total <span class="token-keyword">for</span> value <span class="token-keyword">in</span> exponentials]
+<span class="token-keyword">print</span>([<span class="token-function">round</span>(probability, <span class="token-number">3</span>) <span class="token-keyword">for</span> probability <span class="token-keyword">in</span> probabilities])
+<span class="token-keyword">print</span>(<span class="token-function">round</span>(<span class="token-function">sum</span>(probabilities), <span class="token-number">3</span>))</code></pre></div>
+<p>Expected output:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-5">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-5" class="language-text">[0.665, 0.245, 0.09]
+1.0</code></pre></div>
+<p>The output contains one probability for each logit. A target probability is one selected entry from this distribution, not the whole distribution.</p>
+<p>Before using a logarithm, recall its basic relationship to exponentiation: <code>log(0.8)</code> asks which exponent produces <code>0.8</code> when the logarithm's base is used. Python's <code>math.log</code> uses the natural logarithm, whose base is approximately <code>2.718</code>. For probabilities between zero and one, the natural logarithm is negative; multiplying by <code>-1</code> turns the value into a positive penalty. You do not need calculus for this lesson.</p>
+<p>For a small example with probabilities already supplied, if the target token has probability <code>0.8</code>, its negative log-likelihood is:</p>
+<div class="math-display">\[
+L = -\log(0.8) \approx 0.223
+\]</div>
+<p>If the target probability is <code>0.2</code>, then:</p>
+<div class="math-display">\[
+L = -\log(0.2) \approx 1.609
+\]</div>
+<p>The model is penalized more when it assigns low probability to the token that actually occurred. <strong>Cross-entropy loss</strong> averages this negative log probability over target tokens. Training adjusts parameters to reduce the loss on examples [1].</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">python</span><button type="button" class="copy-button" data-copy="code-6">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-6" class="language-python"><span class="token-comment"># Python 3.11+; standard library only</span>
+<span class="token-keyword">import</span> math
+
+<span class="token-keyword">for</span> target_probability <span class="token-keyword">in</span> (<span class="token-number">0.8</span>, <span class="token-number">0.2</span>):
+    loss = -math.<span class="token-function">log</span>(target_probability)
+    <span class="token-keyword">print</span>(target_probability, <span class="token-function">round</span>(loss, <span class="token-number">3</span>))</code></pre></div>
+<p>Expected output:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-7">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-7" class="language-text">0.8 0.223
+0.2 1.609</code></pre></div>
+<h3 id="mini-loss-trajectory-experiment">Mini loss-trajectory experiment</h3>
+<p>The following is a deliberately simplified experiment. It is <strong>not</strong> a neural-network optimizer: it moves one target probability toward <code>1</code> so you can observe a loss trajectory. A real model changes parameters, which then produce probabilities for many tokens and examples. Here, the decreasing values show why a training curve can be useful evidence that an objective is improving, but they do not establish that the model is learning useful or factual behavior.</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">python</span><button type="button" class="copy-button" data-copy="code-8">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-8" class="language-python"><span class="token-comment"># Python 3.11+; standard library only</span>
+<span class="token-keyword">import</span> math
+
+probability = <span class="token-number">0.05</span>
+step_size = <span class="token-number">0.25</span>
+
+<span class="token-keyword">for</span> step <span class="token-keyword">in</span> <span class="token-function">range</span>(<span class="token-number">8</span>):
+    loss = -math.<span class="token-function">log</span>(probability)
+    <span class="token-keyword">print</span>(step, <span class="token-function">round</span>(probability, <span class="token-number">3</span>), <span class="token-function">round</span>(loss, <span class="token-number">3</span>))
+    probability += step_size * (<span class="token-number">1</span> - probability)</code></pre></div>
+<p>Expected output:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-9">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-9" class="language-text">0 0.05 2.996
+1 0.287 1.247
+2 0.466 0.764
+3 0.599 0.512
+4 0.699 0.358
+5 0.775 0.255
+6 0.831 0.185
+7 0.873 0.136</code></pre></div>
+<p>The loss falls as the assigned target probability rises. In a real training run, record loss over batches or steps and inspect both training and validation curves.</p>
+<h2 id="training-is-not-generation">Training is not generation</h2>
+<p>During <strong>training</strong>, the target token is known and is used to calculate loss. During <strong>inference</strong>, the target is unknown: the model predicts a distribution, a decoding rule selects a token, and that token becomes part of the next context. The two processes use the same learned function but have different information available.</p>
+<p>A validation split helps estimate performance on held-out examples. It does not prove that generated text is true, unbiased, or safe. Memorization, data contamination, distribution shift, and an unsuitable metric can all make a number misleading [1].</p>
+<h2 id="diagram-the-training-loop">Diagram: the training loop</h2>
+<figure class="embedded-visual"><iframe src="../visuals/next-token-training.html" title="Training and inference from context to next token" loading="lazy"></iframe><figcaption>Training and inference from context to next token. If the visual frame is unavailable, use the text alternative above.</figcaption></figure>
+<p><strong>Text alternative:</strong> A token sequence is shifted into context–target pairs. The model emits logits, which become probabilities; cross-entropy compares them with the target and an optimizer updates parameters. At inference time, a selected token is appended to the context and the prediction repeats. This is a self-authored visual.</p>
+<h2 id="checkpoint-predict-before-reading-on">Checkpoint: predict before reading on</h2>
+<p>If the target token receives probability <code>0.01</code>, will its loss be smaller or larger than when it receives probability <code>0.5</code>? <strong>Larger</strong>, because <code>-log(p)</code> increases as <code>p</code> decreases.</p>
+<h2 id="practical-activity">Practical activity</h2>
+<ol><li><p>Extend the shifting script to use a maximum context length of 3. Keep the shorter prefixes, then slide the window from the left once a context would exceed three tokens. Expected output:</p><pre><code class="language-text">[12] -&gt; 5
+[12, 5] -&gt; 9
+[12, 5, 9] -&gt; 9
+[5, 9, 9] -&gt; 3</code></pre></li><li><p>Compute losses for target probabilities <code>0.9</code>, <code>0.5</code>, and <code>0.1</code>. You should obtain approximately <code>0.105</code>, <code>0.693</code>, and <code>2.303</code>.</p></li><li><p>Write down one reason a lower validation loss might fail to produce better answers for a user.</p></li></ol>
+<h2 id="exercise-diagnose-the-pipeline">Exercise: diagnose the pipeline</h2>
+<p>A student reports: “The model generated a fluent paragraph, so it must have learned the facts in the paragraph.” Identify the reasoning error and name two tests that would provide stronger evidence.</p>
+<p><strong>Hint:</strong> Separate the training objective from the property the student wants to claim.</p>
+<p><strong>Answer:</strong> Next-token loss measures predictive performance on selected data; fluency does not establish factual accuracy or understanding. Possible tests include held-out factual questions with verified answers, targeted error analysis, and robustness checks under paraphrase or distribution shift.</p>
+<h2 id="summary">Summary</h2>
+<ul><li>A sequence yields many context–target examples through a one-token shift.</li><li>The model predicts a distribution, not a single inevitable continuation.</li><li>Cross-entropy penalizes low probability assigned to the observed target.</li><li>Training uses known targets; inference generates without knowing the target.</li><li>Loss and fluency are useful evidence, but neither alone establishes truth or understanding.</li></ul>
+<h2 id="self-check">Self-check</h2>
+<ul><li>Why are the input and target sequences offset by one token?</li><li>What happens to negative log-likelihood when target probability decreases?</li><li>Why should validation data be separated from training data?</li><li>What claim does next-token loss support, and what claim does it not support by itself?</li></ul>
+<h2 id="references">References</h2>
+<ul><li><a href="../references/bibliography.html#1">1</a> Alec Radford et al., “Improving Language Understanding by Generative Pre-Training.”</li></ul></article></main><footer class="site-footer"><div class="shell"><p>Markdown is the canonical source. This HTML is a review publication.</p></div></footer><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script>document.querySelectorAll('[data-copy]').forEach((button)=>button.addEventListener('click',async()=>{const text=document.getElementById(button.dataset.copy).textContent;const status=button.nextElementSibling;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();}button.textContent='Copied';status.textContent='Copied to clipboard';setTimeout(()=>{button.textContent='Copy';status.textContent='';},1400);}catch(error){status.textContent='Select and copy the code manually.';}}));</script></body></html>

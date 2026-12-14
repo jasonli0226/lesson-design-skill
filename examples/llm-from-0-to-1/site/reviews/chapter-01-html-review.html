@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chapter 01 Html Review · LLMs from 0 to 1</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header"><div class="shell"><p class="eyebrow">LLMs from 0 to 1</p><nav aria-label="Course navigation"><a href="../index.html">Course contents</a></nav></div></header><main id="main-content" class="shell"><article class="lesson"><h1 id="chapter-1-review-report">Chapter 1 review report</h1>
+<p><strong>Primary artifact reviewed:</strong> <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html</code></p>
+<p><strong>Supporting Markdown:</strong> <code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\lessons\01-next-token-prediction-and-training.md</code></p>
+<p><strong>Review scope:</strong> Generated HTML was reviewed as the student-facing artifact. The Markdown was consulted only to diagnose source content and compare publication behavior. No files were modified.</p>
+<h2 id="persona-and-performance-task">Persona and performance task</h2>
+<ul><li><strong>Profile:</strong> Python-capable beginner, new to language models.</li><li><strong>Prior knowledge:</strong> Basic Python, command line, lists, loops, arithmetic.</li><li><strong>Constraints:</strong> No calculus; standard-library Python examples preferred.</li><li><strong>Expected outcome:</strong> Explain next-token prediction and training, construct shifted context–target pairs, calculate simple negative log-likelihood values, distinguish training from inference, and avoid equating loss or fluency with factuality.</li><li><strong>Performance task:</strong> Complete the checkpoint, four code examples, all three practical activities, the diagnostic exercise, self-checks, and a 150–250 word peer explanation.</li></ul>
+<h2 id="review-method-and-results">Review method and results</h2>
+<p>I read the generated HTML sequentially and attempted each task before consulting the supplied explanation or answer.</p>
+<h3 id="checkpoint">Checkpoint</h3>
+<p>The checkpoint at:</p>
+<p><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:106</code></p>
+<p>was answered correctly:</p>
+<ul><li>Probability <code>0.01</code> gives a <strong>larger</strong> loss than probability <code>0.5</code>.</li><li>Reason: <code>-log(p)</code> increases as <code>p</code> decreases.</li></ul>
+<h3 id="code-examples">Code examples</h3>
+<p>All four Python examples executed successfully using Python 3.14 and only the standard library. The chapter states Python 3.11+, so this is compatible.</p>
+<p>Evidence in the generated HTML:</p>
+<ul><li>Shifted context–target pairs: <code>...01-next-token-prediction-and-training.html:28-35</code></li><li>Softmax calculation: <code>...01-next-token-prediction-and-training.html:46-56</code></li><li>Negative log-likelihood: <code>...01-next-token-prediction-and-training.html:69-76</code></li><li>Loss trajectory: <code>...01-next-token-prediction-and-training.html:80-91</code></li></ul>
+<p>Observed output matched every documented expected output.</p>
+<h3 id="practical-activities">Practical activities</h3>
+<ol><li><p><strong>Maximum context length:</strong> Implemented the sliding-window behavior and obtained the expected output:</p><pre><code class="language-text">[12] -&gt; 5
+[12, 5] -&gt; 9
+[12, 5, 9] -&gt; 9
+[5, 9, 9] -&gt; 3</code></pre></li><li><p><strong>Loss calculations:</strong> Obtained:</p><pre><code class="language-text">-log(0.9) ≈ 0.105
+-log(0.5) ≈ 0.693
+-log(0.1) ≈ 2.303</code></pre></li><li><p><strong>Validation-loss limitation:</strong> Identified distribution shift, metric mismatch, memorization, data contamination, or factual unreliability as valid reasons lower validation loss might not improve user-facing answers.</p></li></ol>
+<p>The activities appear at:</p>
+<p><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:108-112</code></p>
+<h3 id="exercise">Exercise</h3>
+<p>The exercise at:</p>
+<p><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:113-115</code></p>
+<p>was completed before reading the answer.</p>
+<p>Correct diagnosis:</p>
+<ul><li>Fluent output does not prove that the model learned the facts in the output.</li><li>Next-token prediction and fluency are not equivalent to factual accuracy or understanding.</li><li>Stronger tests include verified held-out factual questions, targeted error analysis, paraphrase robustness, and distribution-shift testing.</li></ul>
+<h3 id="self-checks">Self-checks</h3>
+<p>All four self-checks were answered accurately:</p>
+<ol><li><p>Inputs and targets are offset because each context is used to predict the immediately following token.</p></li><li><p>Negative log-likelihood increases when target probability decreases.</p></li><li><p>Validation data estimates performance on held-out examples rather than merely measuring memorization of training examples.</p></li><li><p>Next-token loss supports a claim about predictive performance under a specific evaluation setup; it does not alone establish truth, understanding, usefulness, fairness, or safety.</p></li></ol>
+<h2 id="peer-explanation">Peer explanation</h2>
+<p>Next-token prediction turns a sequence of tokens into many small prediction problems. For each position, the context contains earlier tokens and the target is the next token. The model produces one unrestricted score, called a logit, for every vocabulary item. Softmax converts those scores into probabilities that add up to one. The probability assigned to the token that actually occurred becomes the basis for negative log-likelihood: assigning a low probability creates a larger penalty. Cross-entropy averages this penalty across targets, giving training a measurable objective.</p>
+<p>Training and inference use the same learned model differently. During training, the target is known, so loss can be calculated and parameters can be updated. During inference, the target is unknown; the model predicts probabilities, a decoding rule selects a token, and that token is appended to the context. A falling loss or fluent text is useful evidence of predictive behavior, but neither proves factual accuracy, understanding, or safety. Validation data helps estimate performance on unseen examples, yet distribution shift, memorization, contamination, or a poor metric can still make the result misleading.</p>
+<p><strong>Word count:</strong> 185</p>
+<h2 id="scores">Scores</h2>
+<p>Scores distinguish the instructional content from the generated HTML artifact.</p>
+<table><thead><tr><th>Category</th><th>Content</th><th>HTML artifact</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Orientation</td><td>5</td><td>4</td><td>The HTML provides a takeaway, learning objectives, prerequisites, and motivating question at <code>...01-next-token-prediction-and-training.html:1-10</code>. It lacks estimated completion time or a compact “how to use this lesson” indicator.</td></tr>
+<tr><td>Clarity</td><td>5</td><td>4</td><td>Logits, probabilities, target probability, loss, training, validation, and inference are explicitly distinguished at <code>...01-next-token-prediction-and-training.html:39-105</code>. The logarithm explanation is beginner-conscious, though still dense.</td></tr>
+<tr><td>Progression</td><td>5</td><td>4</td><td>The sequence moves from token shifting to probabilities, loss, training/inference, and evaluation limitations. The generated headings maintain a sensible hierarchy: <code>h1</code>, then <code>h2</code>, with the loss experiment as <code>h3</code>.</td></tr>
+<tr><td>Accuracy</td><td>5</td><td>4</td><td>Code and numerical outputs matched execution. The softmax and training-loop visuals agree with the prose. The main citation resolves to bibliography anchor <code>#1</code>.</td></tr>
+<tr><td>Cognitive load</td><td>4</td><td>4</td><td>The material is scaffolded and avoids calculus, but logits, exponentials, logarithms, negative log-likelihood, and cross-entropy occur in one relatively dense section.</td></tr>
+<tr><td>Application</td><td>4</td><td>4</td><td>The learner modifies code, calculates values, and interprets validation loss. The activity supplies expected outputs, enabling self-checking.</td></tr>
+<tr><td>Transfer</td><td>4</td><td>4</td><td>The diagnostic exercise requires separating predictive loss from factuality and proposing stronger tests.</td></tr>
+<tr><td>Communication</td><td>5</td><td>4</td><td>The chapter uses direct explanations, expected outputs, checkpoint reasoning, captions, and text alternatives. The HTML presentation is functional but visually plain and iframe-dependent.</td></tr>
+<tr><td>Exercise quality</td><td>4</td><td>4</td><td>The exercise targets an important misconception and requests concrete tests. A required response format or short rubric would make assessment more observable.</td></tr>
+</tbody></table>
+<h3 id="artifact-specific-assessment">Artifact-specific assessment</h3>
+<ul><li><strong>Accuracy:</strong> 5/5 — Published code, equations, outputs, and visuals are consistent.</li><li><strong>Completeness:</strong> 4/5 — All required lesson sections and activities are present; no time estimate or explicit exercise rubric is included.</li><li><strong>Reasoning/evidence:</strong> 4/5 — Claims are supported by explanation and one bibliography link; the bibliography itself contains a future access date consistent with the review environment.</li><li><strong>Structure and audience awareness:</strong> 4/5 — Heading order, sequencing, copy controls, captions, and fallbacks suit beginners. The two iframe visuals add a dependency and vertical density.</li><li><strong>Transfer beyond examples:</strong> 4/5 — The exercise moves from token prediction to factuality and evaluation, which is appropriate for this chapter.</li></ul>
+<h2 id="confusion-and-forced-inference-log">Confusion and forced-inference log</h2>
+<h3 id="1-logarithm-transition">1. Logarithm transition</h3>
+<ul><li><strong>Location:</strong> <code>...01-next-token-prediction-and-training.html:61-68</code></li><li><strong>Expected understanding:</strong> A beginner should understand why lower target probability produces higher loss.</li><li><strong>Observed issue:</strong> The explanation is correct, but the transition from softmax probabilities to logarithms remains conceptually abrupt for a learner with only basic arithmetic.</li><li><strong>Likely misconception:</strong> The learner may think logarithms are an arbitrary technical transformation rather than a way to turn probabilities into an additive penalty.</li><li><strong>Suggested revision:</strong> Add a small table such as <code>p = 0.9 → loss ≈ 0.105</code>, <code>p = 0.5 → loss ≈ 0.693</code>, <code>p = 0.1 → loss ≈ 2.303</code> before introducing the formula.</li></ul>
+<h3 id="2-sliding-window-instruction">2. Sliding-window instruction</h3>
+<ul><li><strong>Location:</strong> <code>...01-next-token-prediction-and-training.html:108-112</code></li><li><strong>Expected understanding:</strong> The learner should know how to preserve the target while truncating only the left side of an overlong context.</li><li><strong>Observed issue:</strong> The instruction is understandable after experimentation, but “slide the window from the left” requires a small implementation inference.</li><li><strong>Suggested revision:</strong> Add pseudocode or a one-line hint such as <code>context = sequence[max(0, end - 3):end]</code>.</li></ul>
+<h3 id="3-exercise-assessment-criteria">3. Exercise assessment criteria</h3>
+<ul><li><strong>Location:</strong> <code>...01-next-token-prediction-and-training.html:113-115</code></li><li><strong>Expected understanding:</strong> The learner should know what counts as a complete answer.</li><li><strong>Observed issue:</strong> The answer is accurate, but the prompt does not explicitly require the reasoning error plus exactly two tests.</li><li><strong>Suggested revision:</strong> Request “one sentence identifying the reasoning error and two tests, each with a sentence explaining what it measures.”</li></ul>
+<p>These are improvement opportunities, not blockers.</p>
+<h2 id="static-publication-review">Static publication review</h2>
+<h3 id="headings">Headings</h3>
+<p>Pass.</p>
+<ul><li>One <code>h1</code> identifies the lesson.</li><li>Section headings use <code>h2</code>.</li><li>The mini loss-trajectory subsection correctly uses <code>h3</code>.</li><li>No heading-level jump was found.</li></ul>
+<p>Evidence:</p>
+<p><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:1-122</code></p>
+<h3 id="links-and-fragments">Links and fragments</h3>
+<p>Pass.</p>
+<p>Verified local references:</p>
+<ul><li><code>../styles.css</code></li><li><code>../index.html</code></li><li><code>../references/bibliography.html#1</code></li><li><code>../visuals/scores-to-probabilities.html</code></li><li><code>../visuals/next-token-training.html</code></li></ul>
+<p>The bibliography target exists at:</p>
+<p><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\references\bibliography.html</code></p>
+<p>and contains anchor <code>id="1"</code>.</p>
+<h3 id="code-blocks-and-copy-targets">Code blocks and copy targets</h3>
+<p>Pass.</p>
+<ul><li>Nine generated code cards have copy buttons.</li><li>Each <code>data-copy="code-*"</code> target exists.</li><li>No duplicate code IDs were found.</li><li>The practical activity output is rendered as a real <code>&lt;pre&gt;&lt;code&gt;</code> block rather than exposing Markdown fence markers.</li></ul>
+<p>The generated copy controls appear throughout:</p>
+<p><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:19-91</code></p>
+<h3 id="visuals-and-text-alternatives">Visuals and text alternatives</h3>
+<p>Pass under static inspection.</p>
+<p>The softmax visual has:</p>
+<ul><li>local iframe source;</li><li>descriptive iframe title;</li><li>caption;</li><li>lesson-level text alternative.</li></ul>
+<p>Evidence:</p>
+<p><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:44-45</code></p>
+<p>The training-loop visual has the same elements:</p>
+<p><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:104-105</code></p>
+<p>The local visual assets also contain their own fallback text:</p>
+<ul><li><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\visuals\scores-to-probabilities.html</code></li><li><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\visuals\next-token-training.html</code></li></ul>
+<h3 id="math-markup">Math markup</h3>
+<p>Pass with a backlog item.</p>
+<p>The HTML includes MathJax configuration and display math markup at the end of:</p>
+<p><code>D:\Users\LI_JKH\Notes\techical-lesson-notes\topics\llm-from-0-to-1\site\lessons\01-next-token-prediction-and-training.html:122</code></p>
+<p>The equations remain present as source markup if MathJax cannot load. However, rendering depends on:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-text">https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js</code></pre></div>
+<p>Offline publication will not receive typeset equations without an additional local fallback or bundled dependency.</p>
+<h3 id="local-assets">Local assets</h3>
+<p>Pass.</p>
+<p>All referenced local stylesheet, index, bibliography, and iframe assets exist. No broken local path was found.</p>
+<h2 id="gates">Gates</h2>
+<ul><li><strong>Content/mock-student gate: <code>PASS</code></strong></li></ul>
+<p>- The learner completed the checkpoint. - All code examples executed successfully. - All practical activities were completed. - The exercise and self-checks were answered accurately. - The peer explanation met the 150–250 word requirement. - No critical conceptual, safety, code, or exercise defect was found.</p>
+<ul><li><strong>Static-publication gate: <code>STATIC_PASS</code></strong></li></ul>
+<p>- Headings, local links, fragments, code targets, visual titles, text alternatives, math source markup, and local assets passed static inspection. - MathJax CDN dependence is a non-blocking offline-publication concern.</p>
+<ul><li><strong>Browser gate: <code>PENDING_BROWSER</code></strong></li></ul>
+<p>- No real browser, responsive-layout, keyboard, focus, iframe-rendering, or screen-reader test was performed.</p>
+<ul><li><strong>Overall status using the least-complete-gate rule: <code>PENDING_BROWSER</code></strong></li></ul>
+<h2 id="improvement-backlog">Improvement backlog</h2>
+<table><thead><tr><th>Priority</th><th>Finding</th><th>Rationale</th><th>Suggested revision</th><th>Re-review required?</th></tr></thead><tbody>
+<tr><td>Medium</td><td>Logarithm transition is dense</td><td>Beginners may understand the formula procedurally without understanding the penalty pattern</td><td>Add a probability-to-loss table before the equations</td><td>Targeted content review</td></tr>
+<tr><td>Medium</td><td>Sliding-window activity requires an implementation inference</td><td>A Python beginner may not know how to express the left truncation</td><td>Add pseudocode or a slice hint</td><td>Targeted content review</td></tr>
+<tr><td>Low</td><td>Exercise lacks explicit response rubric</td><td>Makes self-assessment less observable</td><td>Require one reasoning error and exactly two tests</td><td>No, unless exercise is materially changed</td></tr>
+<tr><td>Low</td><td>No estimated lesson time</td><td>Reduces orientation and planning</td><td>Add approximate completion time</td><td>No</td></tr>
+<tr><td>Low</td><td>MathJax depends on a CDN</td><td>Offline users may see raw TeX rather than rendered math</td><td>Bundle MathJax or provide stronger plain-text equation fallbacks</td><td>Static re-review if changed</td></tr>
+<tr><td>Medium</td><td>Browser/accessibility behavior remains unverified</td><td>Static inspection cannot establish real rendering, keyboard, focus, or screen-reader behavior</td><td>Serve the site over local HTTP and test in a real browser with keyboard and assistive technology checks</td><td>Yes</td></tr>
+</tbody></table>
+<h2 id="recommendation">Recommendation</h2>
+<p><strong>Content:</strong> Proceed to the next chapter. <strong>Static publication:</strong> Proceed to browser validation. <strong>Overall:</strong> Do not mark the chapter fully published until the browser gate is completed.</p></article></main><footer class="site-footer"><div class="shell"><p>Markdown is the canonical source. This HTML is a review publication.</p></div></footer><script>document.querySelectorAll('[data-copy]').forEach((button)=>button.addEventListener('click',async()=>{const text=document.getElementById(button.dataset.copy).textContent;const status=button.nextElementSibling;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();}button.textContent='Copied';status.textContent='Copied to clipboard';setTimeout(()=>{button.textContent='Copy';status.textContent='';},1400);}catch(error){status.textContent='Select and copy the code manually.';}}));</script></body></html>

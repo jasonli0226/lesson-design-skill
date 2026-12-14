@@ -1,0 +1,19 @@
+flowchart LR
+    A[Raw text] --> B[Tokenizer]
+    B --> C[Token IDs]
+    C --> D[Context / target pairs]
+    D --> E[Language model]
+    E --> F[Probability distribution]
+    F --> G[Cross-entropy loss]
+    G --> H[Optimizer updates parameters]
+    H --> E
+    E --> I[Generation]
+    I --> J[Choose or sample next token]
+    J --> E
+
+    classDef data fill:#e8f1ff,stroke:#2457a6,color:#10254d
+    classDef model fill:#fff2cc,stroke:#b7791f,color:#4a3200
+    classDef train fill:#e8f7ee,stroke:#2f855a,color:#173b26
+    class A,B,C,D data
+    class E,F,I,J model
+    class G,H train

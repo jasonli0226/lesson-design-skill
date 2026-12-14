@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>00 Neural Networks And Representations · LLMs from 0 to 1</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header"><div class="shell"><p class="eyebrow">LLMs from 0 to 1</p><nav aria-label="Course navigation"><a href="../index.html">Course contents</a></nav></div></header><main id="main-content" class="shell"><article class="lesson"><h1 id="00--how-neural-networks-represent-patterns">00 — How neural networks represent patterns</h1>
+<blockquote><p><strong>Takeaway:</strong> A neural network is a parameterized function. Training changes its parameters so that its outputs become useful for a specified objective; an embedding is a learned vector representation, not a word's fixed meaning [4].</p></blockquote>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this lesson, you can:</p>
+<ul><li>describe a model as a function with parameters;</li><li>distinguish a scalar, vector, matrix, and embedding;</li><li>compute a tiny linear prediction by hand and in Python;</li><li>explain why training data and an objective are needed;</li><li>identify where the analogy “coordinates on a map” breaks down.</li></ul>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Basic Python, variables, lists, loops, and elementary arithmetic. No calculus is required.</p>
+<h2 id="the-motivating-question">The motivating question</h2>
+<p>Suppose a model receives a token ID such as <code>17</code>. What could it do with that integer? Treating <code>17</code> as a measured quantity would imply that token 18 is somehow “more” than token 17. A useful model needs a representation in which relationships can be learned rather than assumed.</p>
+<h2 id="a-first-mental-model-adjustable-knobs">A first mental model: adjustable knobs</h2>
+<p>Imagine a small function with knobs. It receives numbers, combines them, and produces a prediction. Training is the process of adjusting the knobs using examples and an objective that says which predictions are better.</p>
+<p>This analogy is useful for understanding parameters, but it breaks down in two ways: modern networks may have millions or billions of interacting parameters, and training does not install a human-readable rule for every fact. The precise model is a parameterized function.</p>
+<h2 id="from-input-to-representation">From input to representation</h2>
+<p>A <strong>vector</strong> is an ordered list of numbers. A <strong>matrix</strong> is a rectangular collection of numbers. An <strong>embedding</strong> is a learned vector assigned to a discrete item, such as a token. If the vocabulary has <code>V</code> tokens and the embedding width is <code>d</code>, an embedding table has shape <code>V × d</code> [4].</p>
+<p>The rows are not universal semantic coordinates. Their values depend on the data, objective, initialization, and training process. Two models can assign different vectors while behaving similarly.</p>
+<p>A small network can be written as:</p>
+<div class="math-display">\[
+ y = w_1x_1 + w_2x_2 + b
+\]</div>
+<p>Here <code>x</code> is the input, <code>w</code> values are parameters, <code>b</code> is a bias, and <code>y</code> is the output. The equation is a <strong>linear model</strong>. Neural networks build richer functions by composing transformations and usually adding nonlinear activation functions.</p>
+<h2 id="worked-example-a-two-feature-predictor">Worked example: a two-feature predictor</h2>
+<p>Let <code>x = [2, 3]</code>, <code>w = [0.4, -0.2]</code>, and <code>b = 0.5</code>.</p>
+<div class="math-display">\[
+ y = 0.4(2) - 0.2(3) + 0.5 = 0.7
+\]</div>
+<p>The output is not automatically meaningful. It becomes meaningful only when we define what the output should represent and how prediction error will be measured.</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">python</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-python"><span class="token-comment"># Python 3.11+; standard library only</span>
+x = [<span class="token-number">2.0</span>, <span class="token-number">3.0</span>]
+w = [<span class="token-number">0.4</span>, -<span class="token-number">0.2</span>]
+b = <span class="token-number">0.5</span>
+
+prediction = <span class="token-function">sum</span>(feature * weight <span class="token-keyword">for</span> feature, weight <span class="token-keyword">in</span> <span class="token-function">zip</span>(x, w)) + b
+<span class="token-keyword">print</span>(prediction)</code></pre></div>
+<p>Expected output:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-2">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-2" class="language-text">0.7</code></pre></div>
+<h2 id="a-tiny-representation-experiment">A tiny representation experiment</h2>
+<p>The following toy table is illustrative, not learned from a real corpus. It lets you see that distances are properties of the chosen representation. Do not infer that the dimensions have names such as “animal” or “vehicle.”</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">python</span><button type="button" class="copy-button" data-copy="code-3">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-3" class="language-python"><span class="token-comment"># Python 3.11+; standard library only</span>
+embeddings = {
+    <span class="token-string">&quot;cat&quot;</span>: [<span class="token-number">1.0</span>, <span class="token-number">0.8</span>],
+    <span class="token-string">&quot;dog&quot;</span>: [<span class="token-number">0.9</span>, <span class="token-number">0.7</span>],
+    <span class="token-string">&quot;car&quot;</span>: [-<span class="token-number">0.8</span>, <span class="token-number">0.1</span>],
+}
+
+<span class="token-keyword">def</span> <span class="token-function">squared_distance</span>(a, b):
+    <span class="token-keyword">return</span> <span class="token-function">sum</span>((x - y) ** <span class="token-number">2</span> <span class="token-keyword">for</span> x, y <span class="token-keyword">in</span> <span class="token-function">zip</span>(a, b))
+
+<span class="token-keyword">for</span> left, right <span class="token-keyword">in</span> [(<span class="token-string">&quot;cat&quot;</span>, <span class="token-string">&quot;dog&quot;</span>), (<span class="token-string">&quot;cat&quot;</span>, <span class="token-string">&quot;car&quot;</span>)]:
+    <span class="token-keyword">print</span>(left, right, <span class="token-function">round</span>(<span class="token-function">squared_distance</span>(embeddings[left], embeddings[right]), <span class="token-number">2</span>))</code></pre></div>
+<p>Expected output:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-4">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-4" class="language-text">cat dog 0.02
+cat car 3.29</code></pre></div>
+<p>In a trained model, useful geometry can emerge from the objective and data, but closeness is not proof of synonymy, truth, or understanding. It is evidence about behavior that still needs testing [4].</p>
+<figure class="embedded-visual"><iframe src="../visuals/embedding-geometry.html" title="Illustrative geometry of learned embeddings" loading="lazy"></iframe><figcaption>Illustrative geometry of learned embeddings. If the visual frame is unavailable, use the text alternative above.</figcaption></figure>
+<p><strong>Text alternative:</strong> In an illustrative two-dimensional plot, cat and dog are close while car is farther away. The axes are arbitrary; the picture does not prove synonymy or understanding.</p>
+<h2 id="diagram-the-representation-boundary">Diagram: the representation boundary</h2>
+<figure class="embedded-visual"><iframe src="../visuals/representation-training.html" title="From token ID to learned representation and updated prediction" loading="lazy"></iframe><figcaption>From token ID to learned representation and updated prediction. If the visual frame is unavailable, use the text alternative above.</figcaption></figure>
+<p><strong>Text alternative:</strong> A discrete token ID is mapped through an embedding lookup to a vector. The vector passes through parameterized transformations to produce a prediction. An objective measures error, and an update changes parameters before the next attempt. This is a self-authored visual.</p>
+<h2 id="checkpoint-predict-before-reading-on">Checkpoint: predict before reading on</h2>
+<p>If two token IDs are numerically adjacent, should their embeddings necessarily be close? <strong>No.</strong> IDs are vocabulary indexes. The embedding table supplies learned vectors, so adjacency in the index does not imply semantic adjacency [3].</p>
+<h2 id="practical-activity">Practical activity</h2>
+<ol><li><p>Change <code>w</code> and <code>b</code> in the first code example and predict the output before running it.</p></li><li><p>Add a fourth toy embedding and calculate its distance to the others.</p></li><li><p>Write one sentence explaining why the toy coordinates are not evidence that a model understands the words.</p></li></ol>
+<h2 id="exercise-parameter-or-representation">Exercise: parameter or representation?</h2>
+<p>For each item, label it as an input, parameter, representation, prediction, or objective:</p>
+<ol><li><p>a row selected from an embedding table;</p></li><li><p>a bias added by a linear layer;</p></li><li><p>a probability distribution over possible next tokens;</p></li><li><p>a token ID produced by a tokenizer;</p></li><li><p>cross-entropy comparing a target token with predicted probabilities.</p></li></ol>
+<p><strong>Hint:</strong> Ask whether the item is supplied, learned, computed as an output, or used to score an output.</p>
+<p><strong>Answer:</strong> 1 representation; 2 parameter; 3 prediction; 4 input; 5 objective/value used for training.</p>
+<h2 id="summary">Summary</h2>
+<ul><li>A neural network is a parameterized function whose parameters are adjusted during training.</li><li>Embeddings map discrete items to learned vectors.</li><li>Vector geometry can support useful behavior, but it is not a dictionary of meanings.</li><li>An objective connects predictions to parameter updates.</li></ul>
+<h2 id="self-check">Self-check</h2>
+<ul><li>Why is a token ID not a useful semantic measurement by itself?</li><li>What is the difference between an embedding and a prediction?</li><li>What additional ingredient is needed before a model output can be called “good”?</li></ul>
+<h2 id="references">References</h2>
+<ul><li>[3] Hugging Face, <em>Summary of the tokenizers</em>.</li><li>[4] Yoav Goldberg, <em>Neural Network Methods for Natural Language Processing</em>.</li></ul></article></main><footer class="site-footer"><div class="shell"><p>Markdown is the canonical source. This HTML is a review publication.</p></div></footer><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script>document.querySelectorAll('[data-copy]').forEach((button)=>button.addEventListener('click',async()=>{const text=document.getElementById(button.dataset.copy).textContent;const status=button.nextElementSibling;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();}button.textContent='Copied';status.textContent='Copied to clipboard';setTimeout(()=>{button.textContent='Copy';status.textContent='';},1400);}catch(error){status.textContent='Select and copy the code manually.';}}));</script></body></html>

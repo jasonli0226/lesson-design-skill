@@ -1,0 +1,133 @@
+# Learner intake and mock-student review
+
+Use this protocol when the intended learner is not already explicit or when a topic has a substantial draft.
+
+## Learner-intake interview
+
+Ask no more than five questions:
+
+1. Who is the learner, and in what context will they use this material?
+2. What concepts, tools, languages, or workflows do they already know?
+3. What should they be able to do after the lesson? State this as an observable action.
+4. Where are they likely to struggle: prerequisites, terminology, abstraction, mathematics, implementation, or motivation?
+5. What constraints matter: time, software, language, accessibility, assessment, or delivery format?
+
+Generate a primary persona with these fields:
+
+- background and context;
+- explicit prior knowledge;
+- inferred assumptions, clearly labeled;
+- goal and observable outcome;
+- constraints;
+- likely misconceptions;
+- review task and success criteria.
+
+If the audience is broad, add a boundary persona below and above the target level. Do not optimize for multiple audiences by making the lesson vague. Ask the requester to confirm or edit the generated persona before using it as the review basis.
+
+## Mock-student protocol
+
+Review the generated student-facing HTML as the primary artifact. The Markdown remains the canonical authoring source and may be consulted to diagnose a problem, but a chapter cannot receive a publication-ready `PASS` from Markdown alone. Use this order: update Markdown → regenerate HTML → run static publication checks → review the HTML as a mock student → run browser publication checks. Regenerate HTML after every content update before starting the review. If the HTML uses browser modules, CDN-backed diagrams, MathJax, or iframe visuals, serve it over local HTTP and verify that the student-facing experience renders.
+
+The reviewer should:
+
+1. State what the persona expects to learn.
+2. Read the material in order without silently supplying expert knowledge.
+3. Log every forced inference, undefined term, abrupt transition, and confusing instruction.
+4. Predict answers before reading explanations where checkpoints invite prediction.
+5. Attempt exercises before viewing hints or answer keys.
+6. Produce an artifact appropriate to the outcome: a summary, explanation, presentation outline, survey response, diagram, code solution, or design decision.
+7. Score the material and artifact separately.
+8. List misconceptions, unresolved questions, confidence, and suggested revisions.
+
+The reviewer must not treat fluent prose or recognition of the explanation as evidence of mastery. Prefer application, transfer, and communication tasks.
+
+## Scoring rubric
+
+Use 1–5 scores and include evidence for every score:
+
+| Category | Review question |
+|---|---|
+| Orientation | Can the learner identify the purpose, prerequisites, and expected outcome? |
+| Conceptual clarity | Are terms, mental models, and distinctions understandable? |
+| Progression | Does the lesson avoid unjustified conceptual jumps? |
+| Accuracy | Are claims, examples, code, and diagrams technically correct? |
+| Cognitive load | Is the amount and sequencing of new information manageable? |
+| Application | Can the learner use the idea in a familiar exercise? |
+| Transfer | Can the learner apply it to a new but related situation? |
+| Communication | Can the learner explain it accurately to the intended audience? |
+| Exercise quality | Are instructions, inputs, outputs, and difficulty appropriate? |
+
+Also record the artifact's:
+
+- accuracy;
+- completeness;
+- reasoning or evidence;
+- structure and audience awareness;
+- transfer beyond the lesson's examples.
+
+A numerical score is diagnostic, not empirical evidence of real learner performance. For important material, validate with an actual learner or an independent person unfamiliar with the source material.
+
+## Chapter gate
+
+Use the review to make a release decision, not merely to calculate an average. Record separate statuses for `content`, `static publication`, and `browser publication`; the overall chapter status is the least-complete of these gates.
+
+Use `STATIC_PASS` when source and generated HTML pass static inspection but no real browser check was performed. Use `PENDING_BROWSER` when the content and static checks pass but browser verification is still outstanding. Neither status is a final publication `PASS`.
+
+- **PASS** — The learner can achieve the stated minimum outcomes in the generated HTML; no critical accuracy, prerequisite, accessibility, rendering, navigation, or exercise defects remain. Non-blocking improvements may remain in the backlog.
+- **REVISE** — The chapter is broadly sound, but one or more important objectives, explanations, exercises, or transfer tasks need improvement. Update the content and run the reviewer again.
+- **BLOCKED** — Do not advance. The chapter has a critical factual error, missing prerequisite, unsafe or misleading guidance, unusable code or exercise, a publication defect, or a failure that prevents the learner from completing the minimum performance task. Fix the blocker and rerun the full review.
+
+Do not use the numerical average as the gate by itself. A high average cannot override a critical error. Minimum gate evidence should include:
+
+1. the learner can state the chapter's purpose and prerequisites;
+2. the learner can complete or make meaningful progress on the minimum exercise;
+3. the learner artifact is accurate enough for the stated audience;
+4. the chapter's key claims, code, diagrams, and links pass technical and publication checks;
+5. no unresolved blocker is present;
+6. the generated HTML has been regenerated from the latest Markdown and passes local publication checks.
+
+Record non-blocking findings in an improvement backlog with priority, rationale, and a suggested future revision. A later improvement may trigger another review, but it does not invalidate an earlier `PASS` unless it changes the learning objectives, prerequisites, core explanation, or assessment.
+
+## Review report
+
+```markdown
+# Student review
+
+## Persona and task
+- Profile:
+- Explicit facts:
+- Inferences:
+- Performance task:
+- Success criteria:
+
+## Scores
+| Category | Score | Evidence |
+|---|---:|---|
+
+## Confusion log
+1. Location:
+   - Expected understanding:
+   - Observed problem:
+   - Likely misconception:
+   - Suggested revision:
+
+## Student-produced artifact
+
+## Misconceptions and unanswered questions
+
+## Confidence and limitations
+
+## Gate decision
+- PASS
+- REVISE
+- BLOCKED
+
+## Improvement backlog
+| Priority | Finding | Rationale | Suggested revision | Re-review required? |
+|---|---|---|---|---|
+
+## Recommendation
+- Proceed to next chapter
+- Revise and re-review
+- Stop and resolve blocker
+```
