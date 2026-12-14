@@ -34,6 +34,7 @@ This repository contains research-backed learning materials. Each topic should h
 
 ## Authoring and output standards
 
+- Before research or planning, run the intake interview (the tutor skill's `references/intake-interview.md`): every question offers suggested answers, the study goal comes first, and the requester confirms the persona and study goal.
 - Create and review `outline.md` before drafting full lesson prose.
 - Keep Markdown as the canonical, reviewable source; publish HTML for the student-facing experience when requested.
 - Reuse the tutor skill template and stylesheet rather than inventing one-off UI components.
@@ -62,3 +63,4 @@ Before considering a topic complete:
 - If HTML is published, check semantic landmarks, heading order, keyboard access, focus visibility, responsive layout, contrast, image alt text, code-block copy fallback, and Mermaid rendering plus source/text fallback.
 - Review the publication through a local HTTP server when browser modules or CDN-backed diagram rendering are used; do not validate only with `file://`.
 - Have each chapter's generated HTML reviewed by an independent mock student (a fresh agent context or a person, never the author) before drafting the next chapter, and again after every revision. See the tutor skill's "Independent learner review".
+- Check the study goal's success criteria with an independent final goal review after the last chapter passes; the topic is complete only on `GOAL_MET`. See the tutor skill's "Final goal review".

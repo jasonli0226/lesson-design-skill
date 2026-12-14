@@ -33,6 +33,7 @@ Paths in this skill that point to skill files are relative to the folder that co
 20. Separate the review into an ordered publication pipeline: (a) edit Markdown, (b) regenerate HTML, (c) run static publication checks, (d) run the mock-student review against the generated HTML, and (e) run browser-based publication checks through a local HTTP server. Never reuse a Markdown-only result as an HTML/content `PASS`.
 21. Before assigning the final `PASS`, verify the generated HTML through a local HTTP server when it uses browser modules, CDN-backed diagrams, MathJax, or iframe visuals. Check semantic structure, links, responsive layout, keyboard access, focus visibility, contrast, code-copy fallback, visual/text alternatives, and console/rendering failures. If browser checks were not performed, record `STATIC_PASS` or `PENDING_BROWSER`, not final `PASS`. Treat publication defects as gate failures even when the Markdown review passes.
 22. Treat the review as a chapter gate, one chapter at a time. Assign `PASS`, `REVISE`, or `BLOCKED` for the final gate. Start drafting the next chapter only after the current chapter has an independent `PASS`. On `REVISE`, fix the Markdown, rerun the publisher and checks, and start a **new** independent review of the regenerated HTML — your own check of the fixes is not a re-review. On `BLOCKED`, stop for missing prerequisites, critical inaccuracies, unsafe guidance, or unusable exercises. Record non-blocking improvements separately in a backlog. A chapter may pass with improvements still open when its learning objectives, technical correctness, and minimum performance task all meet the gate criteria.
+23. After the last chapter has an independent `PASS`, run the **final goal review** in `references/learner-review.md`: an independent reviewer studies the whole topic, attempts the performance task, and rules `GOAL_MET`, `GOAL_PARTIAL`, or `GOAL_NOT_MET` against the study goal's success criteria. The topic is complete only on `GOAL_MET`. Otherwise, revise or add the chapters the unmet criteria point to, put each back through its chapter gate, and run a new final goal review.
 
 ## Independent learner review
 
@@ -60,6 +61,7 @@ A review you performed yourself is recorded as `reviewer: self`, and its gate ca
 | "I'll self-review and state the limitation." | A stated limitation does not make the review independent. The gate is `PENDING_REVIEW`, not `PASS`. |
 | "Reviewing both chapters together is faster." | The next chapter builds on this one; defects found later cost more. One chapter per gate. |
 | "I fixed what the review found, so it passes." | The fixes are unreviewed. Start a new independent review of the regenerated HTML. |
+| "All chapters passed, so the goal is met." | Chapter gates check each chapter on its own. Only the final goal review checks the whole path against the study goal. |
 | "It's late / the user wants both chapters today." | Report `PENDING_REVIEW` honestly rather than a `PASS` you did not earn. |
 
 Red flags — stop and start an independent reviewer: you are about to fill in the review report yourself; you are drafting chapter N+1 while chapter N has no independent `PASS`; you edited a chapter after its review and are about to mark it `PASS`.
@@ -99,6 +101,7 @@ A useful lesson arc is: concrete problem → prediction → first attempt → fa
 - The learner profile is confirmed or its assumptions are explicitly documented.
 - The study goal and its success criteria are confirmed by the requester and recorded in `outline.md`.
 - Each completed chapter has a recorded learner-review gate decision (`PASS`, `REVISE`, `BLOCKED`, or `PENDING_REVIEW`) against the regenerated HTML, plus an improvement backlog.
+- A completed topic has an independent `GOAL_MET` final goal review covering the latest regenerated HTML.
 - Every `PASS` comes from an independent reviewer (subagent, separate process, or person), recorded in the report's **Reviewer** section, and covers the latest regenerated HTML.
 - The publisher has been rerun after the latest source change, and static plus browser publication checks are recorded separately.
 - A `PASS` is not valid when the review only inspected Markdown or when browser checks required by the publication have not been performed.
