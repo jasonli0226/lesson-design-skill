@@ -1,0 +1,17 @@
+{
+  "name": "lesson-design-skill",
+  "owner": {
+    "name": "jasonli0226"
+  },
+  "metadata": {
+    "description": "Marketplace for the lesson-design plugin."
+  },
+  "plugins": [
+    {
+      "name": "lesson-design",
+      "source": "./",
+      "description": "Skills for building research-backed lessons and lectures: tutor, researcher and diagram-design.",
+      "version": "0.1.0"
+    }
+  ]
+}

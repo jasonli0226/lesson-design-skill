@@ -1,0 +1,106 @@
+# Lesson design skill
+
+A skill and workflow for building research-backed lessons and lectures with an agent. It takes a topic from learner intake through an outline, research, lesson writing, visuals, HTML publication and a review gate, with Markdown kept as the canonical source. It is built to work with the pi coding agent, the Jas agent and Claude Code.
+
+This repository is **private for now** and will be made public when it is ready.
+
+## Workflow
+
+1. **Learner intake.** When the audience is underspecified, run a short interview (at most five questions) and confirm a learner persona before planning.
+2. **Outline gate.** Write `outline.md` (learner profile, prerequisites, outcomes, lesson sequence, misconceptions, planned evidence, exercises, success criteria) and agree it before drafting lesson prose.
+3. **Ontology and sources.** Build a lightweight ontology (`ontology.yml`, concept map) with the researcher skill, then research claims from primary sources and record them in `references/bibliography.md` and `references/research-log.md`.
+4. **Lesson writing.** The tutor skill writes numbered Markdown lessons: objectives, intuition, worked examples, activities, self-checks, exercises, summaries and references.
+5. **Visuals.** Add diagrams (Mermaid, SVG, or self-contained HTML visuals), using the vendored `diagram-design` skill for branded diagrams.
+6. **Publish HTML.** Regenerate the student-facing HTML site from the Markdown after every content change.
+7. **Review gate.** Check the generated HTML: static publication checks, a mock-student review, and browser checks through a local HTTP server. A chapter moves on only on `PASS`; if browser checks were not run, the result is `STATIC_PASS` or `PENDING_BROWSER`, not `PASS`.
+
+## Layout
+
+```
+AGENTS.md                 project instructions and standards
+skills/tutor/             teaching design, lesson writing, publication and review
+skills/researcher/        research, ontology and sources
+skills/diagram-design/    vendored diagram skill (upstream: cathrynlavery/diagram-design, MIT)
+.agents/skills/           symlinks to skills/*, so pi and Jas find them as project skills
+package.json              pi package manifest ("pi": {"skills": ["./skills"]})
+.claude-plugin/            Claude Code plugin and marketplace manifests
+references/               background research on skills and learning output
+scripts/publish.py        topic publisher (Markdown -> HTML)
+```
+
+`skills/` is the single source for both agents. Nothing under `.agents/skills/` is a copy; each entry is a symlink into `skills/`. The skill names are `tutor`, `researcher` and `diagram-design`.
+
+## Use with pi
+
+- **As a pi package:** `pi install git:github.com/jasonli0226/lesson-design-skill`, or from a local clone `pi install ./lesson-design-skill`. `package.json` declares `"pi": { "skills": ["./skills"] }`, the same packaging as `pi-slides-skill`. While the repo is private, the git install needs GitHub credentials that can read it.
+- **As project skills:** when pi runs inside a clone of this repo, it also scans `.agents/skills/`, which links to the same `skills/`.
+- **Manually:** copy `skills/tutor`, `skills/researcher` and `skills/diagram-design` into `~/.pi/agent/skills/`.
+- Then ask for a lesson, or force one with `/skill:tutor`; run `/reload` after edits.
+
+## Use with Claude Code
+
+The repository is a Claude Code plugin (`lesson-design`) and its own marketplace (`lesson-design-skill`), defined in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. The plugin picks up the three skills from `skills/`.
+
+- **Install:** inside Claude Code run
+  ```
+  /plugin marketplace add jasonli0226/lesson-design-skill
+  /plugin install lesson-design@lesson-design-skill
+  ```
+  or from a shell: `claude plugin marketplace add jasonli0226/lesson-design-skill && claude plugin install lesson-design@lesson-design-skill`. From a local clone, pass the clone's path to `marketplace add` instead. While the repo is private, adding the marketplace needs git credentials that can read it.
+- **Use:** ask for a lesson, or invoke a skill directly with `/lesson-design:tutor`, `/lesson-design:researcher` or `/lesson-design:diagram-design`.
+- **Update:** `/plugin marketplace update lesson-design-skill`. Bump `version` in both `.claude-plugin/plugin.json` and the plugin entry in `.claude-plugin/marketplace.json` when releasing, or Claude Code keeps the cached copy.
+- **Try without installing:** `claude --plugin-dir /path/to/lesson-design-skill`.
+- **Publishing a topic outside a clone:** the installed stylesheet lives in Claude Code's plugin cache, which the publisher does not search, so pass it explicitly with `--stylesheet` or `LESSON_STYLESHEET` (see Publishing). The tutor skill's folder is shown to the agent when the skill loads, and the stylesheet is `assets/styles.css` inside it.
+
+## Use with Jas
+
+Jas reads project skills from `.agents/skills/` (and `.claude/skills/`) from the start folder up to the repo root, and user skills from the active profile's `~/.jas/profiles/<profile>/skills/`. It does not install pi packages and, in current versions, no longer reads `~/.agents/skills/`.
+
+- **In this repo:** start Jas in a clone. It finds `tutor`, `researcher` and `diagram-design` through `.agents/skills/`, once the project is trusted.
+- **In another project:** link or copy the three skill folders into that project's `.agents/skills/`:
+  ```bash
+  git clone https://github.com/jasonli0226/lesson-design-skill ~/lesson-design-skill
+  mkdir -p .agents/skills
+  for s in tutor researcher diagram-design; do ln -s ~/lesson-design-skill/skills/$s .agents/skills/$s; done
+  ```
+- **As a Jas profile (every project):** install the skills into a profile by copying the three folders by hand. Jas has no command that installs arbitrary skills (`jas skill install` only handles the bundled `jas-run`), so copy them:
+  ```bash
+  git clone https://github.com/jasonli0226/lesson-design-skill ~/lesson-design-skill
+  cd ~/lesson-design-skill
+  jas profile new lessons
+  mkdir -p ~/.jas/profiles/lessons/skills
+  cp -a skills/tutor skills/researcher skills/diagram-design ~/.jas/profiles/lessons/skills/
+  jas profile show lessons
+  jas profile use lessons
+  ```
+  Use copies rather than symlinks: a linked profile skill makes Jas warn that it "resolves outside your home". Copy all three folders together into the same `skills/` directory, because the skills refer to each other and to their own files with paths relative to their own folder (for example `../diagram-design/SKILL.md` or `references/ontology-method.md`). To update, copy the folders again.
+- Then ask for a lesson, or run `/skill:tutor`. Run `/reload` after edits.
+
+### Skill file paths
+
+References inside the skills to skill files are relative to the folder that contains the file stating them, so they resolve the same way in a clone, a pi install and a Jas profile. The repository `AGENTS.md` is not copied with a profile install, so its standards are also kept as `skills/tutor/references/project-standards.md`; the tutor and researcher skills point there. Keep that copy in sync with `AGENTS.md`.
+
+### Publishing
+
+The publisher treats the folder it sits in as the topic root. It looks for the tutor stylesheet in this order:
+
+1. `--stylesheet PATH`, or the `LESSON_STYLESHEET` environment variable (a CSS file, or a skills folder that contains `tutor/assets/styles.css`);
+2. `styles.css` or `assets/styles.css` next to the publisher, if a stylesheet is bundled with it;
+3. `skills/tutor/assets/styles.css` (or `.agents/skills/tutor/assets/styles.css`) in the publisher's folder or any folder above it, which covers a topic inside a clone;
+4. the active Jas profile: `$JAS_HOME/profiles/<profile>/skills/tutor/assets/styles.css` (`JAS_HOME` defaults to `~/.jas`), then the profiles it extends. The profile is `JAS_PROFILE`, else the `profile` key in the global Jas config, else `default`.
+
+If none is found it stops with a list of the paths it tried.
+
+## Testing
+
+To try the workflow end to end, ask the agent for a topic such as:
+
+> A research-backed learning path from the foundations of language modeling to building and evaluating a small language model.
+
+Output goes to `topics/<topic-slug>/` (see `AGENTS.md`). Generated topics are not committed to this repository.
+
+## Known limitations
+
+- `scripts/publish.py` treats the folder it sits in as the topic root (`ROOT = Path(__file__).parent`). Run in place, it would write `scripts/site/`, so copy it into the topic folder and publish with that copy. Making the publisher topic-agnostic is left for later co-development.
+- `skills/diagram-design/references/onboarding.md` is upstream vendored text and still lists `.agents/skills/<skill-name>/` among the generic install locations of various agents. Those are install locations, not references to this repository's files, so they were left unchanged.
+- `skills/diagram-design/` declares `license: MIT` in its `SKILL.md` and names the upstream project `cathrynlavery/diagram-design`, but the snapshot has no LICENSE file for it. The upstream MIT license text and copyright notice should be added before this repo is made public.

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+server.log
+server.pid
+.DS_Store
+
+# Generated learning topics (local test output)
+topics/
