@@ -1,6 +1,6 @@
 {
   "name": "lesson-design-skill",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Agent skill for building research-backed lessons and lectures: learner intake, outline gate, ontology and sources, lesson writing, visuals, HTML publication and review gate. Works with pi, Jas and Claude Code.",
   "license": "MIT",
   "keywords": [
