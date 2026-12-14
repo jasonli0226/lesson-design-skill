@@ -11,8 +11,8 @@ Paths in this skill that point to skill files are relative to the folder that co
 
 ## Workflow
 
-1. Inspect the topic research, references, and existing lessons before writing.
-2. Create or revise `outline.md` first. Do not jump directly into polished prose. The outline must define learner profile, prerequisites, promise, outcomes, lesson sequence, concept dependencies, misconceptions, evidence, diagrams, code demonstrations, exercises, estimated time, and success criteria.
+1. Before any research or outline, run the intake interview in `references/intake-interview.md`: one question at a time, each with suggested answers, study goal first. Skip it only when `outline.md` already records a learner persona and study goal confirmed by the requester (for example from the researcher phase). Then inspect the topic research, references, and existing lessons before writing.
+2. Create or revise `outline.md` first. Do not jump directly into polished prose. The outline must define learner profile, prerequisites, promise, outcomes, lesson sequence, concept dependencies, misconceptions, evidence, diagrams, code demonstrations, exercises, estimated time, and per-lesson success criteria. It must also contain a **Study goal** section copied from the confirmed intake: the goal, its success criteria, and the lessons that address each criterion.
 3. Define the learner profile, prerequisites, outcomes, and recommended sequence.
 4. Break the topic into lessons that each fit one focused study session.
 5. For every lesson include: objectives, prerequisites, intuition, a useful analogy with limits, key concepts, worked example, diagram or visual suggestion, practical activity, self-check questions, exercise, summary, and references.
@@ -28,17 +28,18 @@ Paths in this skill that point to skill files are relative to the folder that co
 15. For Mermaid drafts, render `.mmd` source in a browser using a pinned Mermaid version so the draft can be checked, then redraw it with diagram-design before review (step 9). A published lesson keeps Mermaid only for a concept map or outline sketch outside the lesson body, with an expandable source view and a text alternative.
 16. For external images, verify the license and attribution requirements, then either reference the image by its direct URL from a stable host (such as Wikimedia Commons) or keep a local copy in the topic `images/` folder; referencing by URL is the default. Record the source page, direct asset URL, creator, license, and access date in the bibliography or an image-credits list, show the credit in the caption, write useful alt text, and check that the URL still resolves before each publication. Never make essential information depend on an external image: the prose must carry the teaching point.
 17. Review for misconceptions, missing prerequisites, unsupported claims, cognitive overload, responsive layout, keyboard access, heading order, link validity, rendered diagrams, node padding, arrow scale, code-block usability, image provenance, and narrative coherence. Ask whether a learner can state what problem the lesson solves, why the first intuition is insufficient, what model resolves it, and where that model applies next.
-18. Before drafting, run a learner-intake interview when the audience is underspecified. Ask no more than five questions about learner context, prior knowledge and tools, observable goals, likely difficulties, and practical constraints. Generate a primary learner persona, explicitly separating stated facts from inferences, then ask the requester to confirm or edit it. For broad audiences, add boundary personas rather than silently optimizing for everyone.
+18. When the requester changes the goal, audience, or time budget mid-topic, rerun the affected intake questions from `references/intake-interview.md`, get the change confirmed, and update the persona and **Study goal** in `outline.md` before drafting further.
 19. After publishing each chapter, run a mock-student review of that chapter's generated HTML — the pages students will receive, not only the Markdown source. The reviewer must be independent of the author: follow **Independent learner review** below. The reviewer reads in sequence, logs forced inferences and confusion points, attempts checkpoints and exercises before seeing answers, and produces the requested artifact (such as a summary, presentation outline, survey response, diagram, or code solution). Use the Markdown only to diagnose source-level causes or verify canonical content. Score both the material and artifact against a rubric covering orientation, clarity, progression, accuracy, cognitive load, application, transfer, communication, and exercise quality. Treat the result as diagnostic evidence, not a measurement of real learner outcomes. See `references/learner-review.md`.
 20. Separate the review into an ordered publication pipeline: (a) edit Markdown, (b) regenerate HTML, (c) run static publication checks, (d) run the mock-student review against the generated HTML, and (e) run browser-based publication checks through a local HTTP server. Never reuse a Markdown-only result as an HTML/content `PASS`.
 21. Before assigning the final `PASS`, verify the generated HTML through a local HTTP server when it uses browser modules, CDN-backed diagrams, MathJax, or iframe visuals. Check semantic structure, links, responsive layout, keyboard access, focus visibility, contrast, code-copy fallback, visual/text alternatives, and console/rendering failures. If browser checks were not performed, record `STATIC_PASS` or `PENDING_BROWSER`, not final `PASS`. Treat publication defects as gate failures even when the Markdown review passes.
 22. Treat the review as a chapter gate, one chapter at a time. Assign `PASS`, `REVISE`, or `BLOCKED` for the final gate. Start drafting the next chapter only after the current chapter has an independent `PASS`. On `REVISE`, fix the Markdown, rerun the publisher and checks, and start a **new** independent review of the regenerated HTML — your own check of the fixes is not a re-review. On `BLOCKED`, stop for missing prerequisites, critical inaccuracies, unsafe guidance, or unusable exercises. Record non-blocking improvements separately in a backlog. A chapter may pass with improvements still open when its learning objectives, technical correctness, and minimum performance task all meet the gate criteria.
+23. After the last chapter has an independent `PASS`, run the **final goal review** in `references/learner-review.md`: an independent reviewer studies the whole topic, attempts the performance task, and rules `GOAL_MET`, `GOAL_PARTIAL`, or `GOAL_NOT_MET` against the study goal's success criteria. The topic is complete only on `GOAL_MET`. Otherwise, revise or add the chapters the unmet criteria point to, put each back through its chapter gate, and run a new final goal review.
 
 ## Independent learner review
 
 The author of a chapter cannot be its mock student: the author already knows what every sentence means, so forced inferences and missing steps stay invisible. Every chapter review — including each re-review after `REVISE` — runs in a fresh context that has not seen the authoring work.
 
-Running this skill's chapter gate is the request for a reviewer. Where the harness requires the user's explicit consent before starting another agent, ask once per topic, before the first chapter review ("Each chapter is reviewed by a separate reviewer agent; may I start them?"), and treat a yes as covering every chapter and re-review of that topic.
+Running this skill's chapter gate is the request for a reviewer. Where the harness requires the user's explicit consent before starting another agent, ask once per topic, before the first chapter review ("Each chapter is reviewed by a separate reviewer agent; may I start them?"), and treat a yes as covering every chapter review, re-review, and final goal review of that topic.
 
 Start the reviewer with the first option your harness supports:
 
@@ -48,7 +49,7 @@ Start the reviewer with the first option your harness supports:
 | pi | A separate non-interactive process from the shell: `pi -p --no-session "$(cat <brief-file>)"`. |
 | Jas | A separate non-interactive run from the shell: `jas run "$(cat <brief-file>)"`, adding `--trust-project` and an `--approve` level if your setup needs them for the reviewer to read files and run code. |
 | Any other harness | Its subagent or background-agent tool; otherwise its own CLI in non-interactive mode as a separate process. |
-| None of the above works | Ask the user to run the brief in a fresh session, or to have a person review. Record the chapter as `PENDING_REVIEW`. |
+| None of the above works | Ask the user to run the brief in a fresh session, or to have a person review. Record the chapter or the final goal review as `PENDING_REVIEW`. |
 
 Write the reviewer brief from the recipe in `references/learner-review.md` (**Reviewer brief**). Save the reviewer's report as `topics/<topic-slug>/reviews/<lesson-file-stem>-review.md` (re-reviews: `-review-2.md`, `-review-3.md`, …) with the **Reviewer** section filled in.
 
@@ -60,9 +61,10 @@ A review you performed yourself is recorded as `reviewer: self`, and its gate ca
 | "I'll self-review and state the limitation." | A stated limitation does not make the review independent. The gate is `PENDING_REVIEW`, not `PASS`. |
 | "Reviewing both chapters together is faster." | The next chapter builds on this one; defects found later cost more. One chapter per gate. |
 | "I fixed what the review found, so it passes." | The fixes are unreviewed. Start a new independent review of the regenerated HTML. |
+| "All chapters passed, so the goal is met." | Chapter gates check each chapter on its own. Only the final goal review checks the whole path against the study goal. |
 | "It's late / the user wants both chapters today." | Report `PENDING_REVIEW` honestly rather than a `PASS` you did not earn. |
 
-Red flags — stop and start an independent reviewer: you are about to fill in the review report yourself; you are drafting chapter N+1 while chapter N has no independent `PASS`; you edited a chapter after its review and are about to mark it `PASS`.
+Red flags — stop and start an independent reviewer: you are about to fill in the review report yourself; you are drafting chapter N+1 while chapter N has no independent `PASS`; you edited a chapter after its review and are about to mark it `PASS`; you are about to write `final-goal-review.md` yourself.
 
 ## Narrative planning template
 
@@ -97,7 +99,9 @@ A useful lesson arc is: concrete problem → prediction → first attempt → fa
 ## Required quality checks
 
 - The learner profile is confirmed or its assumptions are explicitly documented.
+- The study goal and its success criteria are confirmed by the requester and recorded in `outline.md`.
 - Each completed chapter has a recorded learner-review gate decision (`PASS`, `REVISE`, `BLOCKED`, or `PENDING_REVIEW`) against the regenerated HTML, plus an improvement backlog.
+- A completed topic has an independent `GOAL_MET` final goal review covering the latest regenerated HTML.
 - Every `PASS` comes from an independent reviewer (subagent, separate process, or person), recorded in the report's **Reviewer** section, and covers the latest regenerated HTML.
 - The publisher has been rerun after the latest source change, and static plus browser publication checks are recorded separately.
 - A `PASS` is not valid when the review only inspected Markdown or when browser checks required by the publication have not been performed.
