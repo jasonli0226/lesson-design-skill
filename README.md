@@ -48,8 +48,33 @@ Jas reads project skills from `.agents/skills/` (and `.claude/skills/`) from the
   mkdir -p .agents/skills
   for s in tutor researcher diagram-design; do ln -s ~/lesson-design-skill/skills/$s .agents/skills/$s; done
   ```
-- **For every project:** do the same into `~/.jas/profiles/<profile>/skills/` (copies rather than links avoid Jas's warning about a user skill that resolves outside the Jas home).
+- **As a Jas profile (every project):** install the skills into a profile by copying the three folders by hand. Jas has no command that installs arbitrary skills (`jas skill install` only handles the bundled `jas-run`), so copy them:
+  ```bash
+  git clone https://github.com/jasonli0226/lesson-design-skill ~/lesson-design-skill
+  cd ~/lesson-design-skill
+  jas profile new lessons
+  mkdir -p ~/.jas/profiles/lessons/skills
+  cp -a skills/tutor skills/researcher skills/diagram-design ~/.jas/profiles/lessons/skills/
+  jas profile show lessons
+  jas profile use lessons
+  ```
+  Use copies rather than symlinks: a linked profile skill makes Jas warn that it "resolves outside your home". Copy all three folders together into the same `skills/` directory, because the skills refer to each other and to their own files with paths relative to their own folder (for example `../diagram-design/SKILL.md` or `references/ontology-method.md`). To update, copy the folders again.
 - Then ask for a lesson, or run `/skill:tutor`. Run `/reload` after edits.
+
+### Skill file paths
+
+References inside the skills to skill files are relative to the folder that contains the file stating them, so they resolve the same way in a clone, a pi install and a Jas profile. The repository `AGENTS.md` is not copied with a profile install, so its standards are also kept as `skills/tutor/references/project-standards.md`; the tutor and researcher skills point there. Keep that copy in sync with `AGENTS.md`.
+
+### Publishing
+
+The publisher treats the folder it sits in as the topic root. It looks for the tutor stylesheet in this order:
+
+1. `--stylesheet PATH`, or the `LESSON_STYLESHEET` environment variable (a CSS file, or a skills folder that contains `tutor/assets/styles.css`);
+2. `styles.css` or `assets/styles.css` next to the publisher, if a stylesheet is bundled with it;
+3. `skills/tutor/assets/styles.css` (or `.agents/skills/tutor/assets/styles.css`) in the publisher's folder or any folder above it, which covers a topic inside a clone;
+4. the active Jas profile: `$JAS_HOME/profiles/<profile>/skills/tutor/assets/styles.css` (`JAS_HOME` defaults to `~/.jas`), then the profiles it extends. The profile is `JAS_PROFILE`, else the `profile` key in the global Jas config, else `default`.
+
+If none is found it stops with a list of the paths it tried.
 
 ## Sample output
 
@@ -57,6 +82,7 @@ Jas reads project skills from `.agents/skills/` (and `.claude/skills/`) from the
 
 ## Known limitations
 
-- `scripts/publish.py` is copied unchanged from the sample topic. It treats the folder it sits in as the topic root (`ROOT = Path(__file__).parent`) and reads the stylesheet from `Path(__file__).parents[2] / ".agents" / "skills" / "tutor" / "assets" / "styles.css"`. Run from `scripts/`, it looks for the stylesheet outside the repo and fails, and it would write `scripts/site/` rather than a topic's site. The sample's own copy, `examples/llm-from-0-to-1/publish.py`, does run in this layout: it finds the stylesheet through the `.agents/skills/tutor` symlink and regenerates the example's `site/`. Its output matched the committed sample pages apart from line endings (the committed HTML uses CRLF) and added `site/reviews/chapter-02-html-review.html`, which the committed site does not have. Making the publisher topic-agnostic is left for later co-development.
-- The skills still refer to the original paths (`.agents/skills/...`, `topics/<topic-slug>/`). They were copied unchanged. The stylesheet path `.agents/skills/tutor/assets/styles.css` does resolve inside a clone of this repo, because `.agents/skills/tutor` links to `skills/tutor`.
+- `scripts/publish.py` and the sample's copy, `examples/llm-from-0-to-1/publish.py`, are identical. Both treat the folder they sit in as the topic root (`ROOT = Path(__file__).parent`). The stylesheet lookup now also works from `scripts/` and from a topic outside the clone (see Publishing), but `scripts/publish.py` would still write `scripts/site/` rather than a topic's site, so publish with the topic's own copy. The sample publisher's output matched the committed sample pages apart from line endings (the committed HTML uses CRLF) and added `site/reviews/chapter-02-html-review.html`, which the committed site does not have. Making the publisher topic-agnostic is left for later co-development.
+- The skills still use the original topic layout (`topics/<topic-slug>/`), while the sample output lives in `examples/llm-from-0-to-1/`. Skill file references are now relative to each skill folder (see Skill file paths).
+- `skills/diagram-design/references/onboarding.md` is upstream vendored text and still lists `.agents/skills/<skill-name>/` among the generic install locations of various agents. Those are install locations, not references to this repository's files, so they were left unchanged.
 - `skills/diagram-design/` declares `license: MIT` in its `SKILL.md` and names the upstream project `cathrynlavery/diagram-design`, but the snapshot has no LICENSE file for it. The upstream MIT license text and copyright notice should be added before this repo is made public.

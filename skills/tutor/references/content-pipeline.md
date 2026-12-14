@@ -46,7 +46,7 @@ Render Markdown into semantic HTML using the reusable template and stylesheet. F
 - Mermaid diagrams rendered with a pinned or locally bundled Mermaid version when JavaScript is available, plus an expandable source view and prose fallback when it is not;
 - Interactive Cytoscape.js, React Flow, JointJS, or D3 visuals only when interaction adds learning value; keep graph/data input separate, pin versions, and provide static and text fallbacks;
 - Apply the topic's `visuals/diagram-guidelines.md` when available: check first-viewport readability, generous node padding, restrained arrowheads, minimal crossings, and unambiguous reading direction;
-- For branded SVG/HTML diagrams, consult the project-local `.agents/skills/diagram-design/SKILL.md` and its relevant type references; preserve its style-guide gate, complexity budget, orthogonal connector rules, and geometry validation requirements;
+- For branded SVG/HTML diagrams, consult `../../diagram-design/SKILL.md` (relative to this file) and its relevant type references; preserve its style-guide gate, complexity budget, orthogonal connector rules, and geometry validation requirements;
 - visible focus styles and sufficient color contrast.
 
 Do not put essential teaching content only inside JavaScript widgets or hover states.

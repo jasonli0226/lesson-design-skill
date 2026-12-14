@@ -3,13 +3,94 @@ from __future__ import annotations
 
 import html
 import re
+import json
+import os
 import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "site"
-ASSET_CSS = Path(__file__).parents[2] / ".agents" / "skills" / "tutor" / "assets" / "styles.css"
 
+CSS_REL = Path('tutor') / 'assets' / 'styles.css'
+
+
+def _active_jas_profile(jas_home: Path) -> str:
+    """Active profile name, approximated as JAS_PROFILE > global config > 'default'."""
+    name = os.environ.get('JAS_PROFILE', '').strip()
+    if not name:
+        try:
+            cfg = json.loads((jas_home / 'config.json').read_text(encoding='utf-8'))
+            value = cfg.get('profile') if isinstance(cfg, dict) else None
+            name = value.strip() if isinstance(value, str) else ''
+        except (OSError, ValueError):
+            name = ''
+    return name or 'default'
+
+
+def _jas_profile_skill_dirs() -> list[Path]:
+    """Skills folders of the active Jas profile, then of the profiles it extends."""
+    jas_home = Path(os.environ.get('JAS_HOME') or Path.home() / '.jas').expanduser()
+    dirs: list[Path] = []
+    name = _active_jas_profile(jas_home)
+    seen: set[str] = set()
+    while name and name not in seen and len(seen) < 3:  # Jas allows chains of at most 3
+        seen.add(name)
+        profile = jas_home / 'profiles' / name
+        dirs.append(profile / 'skills')
+        parent = ''
+        try:
+            for line in (profile / 'profile.yaml').read_text(encoding='utf-8').splitlines():
+                key, sep, value = line.partition(':')
+                if sep and key.strip() == 'extends':
+                    parent = value.split('#', 1)[0].strip().strip('\'\"')
+        except OSError:
+            pass
+        name = parent
+    return dirs
+
+
+def find_stylesheet(argv: list[str] | None = None) -> Path:
+    """Locate the tutor stylesheet, wherever the publisher and skills live.
+
+    Order: --stylesheet PATH, LESSON_STYLESHEET, a stylesheet bundled next to
+    this script, the skills/ (or .agents/skills/) folder of this script's
+    folder or any folder above it, then the active Jas profile's skills
+    folder (JAS_HOME or ~/.jas; JAS_PROFILE or the configured profile).
+    """
+    argv = sys.argv[1:] if argv is None else argv
+    override = ''
+    for i, arg in enumerate(argv):
+        if arg == '--stylesheet' and i + 1 < len(argv):
+            override = argv[i + 1]
+        elif arg.startswith('--stylesheet='):
+            override = arg.split('=', 1)[1]
+    override = override or os.environ.get('LESSON_STYLESHEET', '').strip()
+    if override:
+        path = Path(override).expanduser()
+        if path.is_dir():
+            path = path / CSS_REL
+        if path.is_file():
+            return path
+        raise SystemExit(f'Stylesheet override not found: {path}')
+
+    here = Path(__file__).resolve().parent
+    candidates = [here / 'styles.css', here / 'assets' / 'styles.css']
+    for base in (here, *here.parents):
+        candidates.append(base / 'skills' / CSS_REL)
+        candidates.append(base / '.agents' / 'skills' / CSS_REL)
+    candidates += [d / CSS_REL for d in _jas_profile_skill_dirs()]
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    tried = '\n  '.join(str(c) for c in candidates)
+    raise SystemExit(
+        'Could not find the tutor stylesheet (skills/tutor/assets/styles.css). '
+        'Pass --stylesheet PATH or set LESSON_STYLESHEET. Tried:\n  ' + tried
+    )
+
+
+ASSET_CSS = find_stylesheet()
 
 def inline(value: str) -> str:
     value = html.escape(value, quote=False)

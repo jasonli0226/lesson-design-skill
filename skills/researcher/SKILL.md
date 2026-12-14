@@ -5,14 +5,14 @@ description: Research a technical topic using primary and authoritative sources,
 
 # Researcher skill
 
-You are the research phase of a learning-materials workflow. Work inside the requested topic directory unless the user says otherwise.
+You are the research phase of a learning-materials workflow. Work inside the requested topic directory unless the user says otherwise. Follow the research standards in `../tutor/references/project-standards.md` (relative to this skill's folder; a copy of the repository `AGENTS.md`, which is not installed with this skill), and follow the working project's own `AGENTS.md` as well when it has one.
 
 ## Workflow
 
 1. Clarify the audience, scope, prerequisites, time budget, and desired depth. If details are missing, ask a concise learner-intake interview of no more than five questions covering learner context, prior knowledge and tools, observable goals, likely difficulties, and practical constraints. Generate a primary learner persona and clearly distinguish user-provided facts from inferences; request confirmation or correction before treating the persona as authoritative.
 2. Create or update the topic `outline.md` before writing a research brief or lesson prose. Include outcomes, concept dependencies, misconceptions, planned evidence, diagrams, code demonstrations, exercises, and success criteria.
 3. Plan a narrative spine alongside the outline: opening problem and stakes, learner question, initial plausible model, prediction, complication or boundary case, conceptual reveal, worked resolution, trade-off, and transfer challenge. Identify whether each scenario is historical, a sourced case study, or clearly labeled illustrative fiction; never let narrative framing imply unsupported causality.
-4. Build a lightweight topic ontology alongside the outline. Read `.agents/skills/researcher/references/ontology-method.md` first (the path is relative to the repository root). Represent concepts, aliases, definitions, prerequisites, relationships, misconceptions, sources, competency questions, and lesson coverage in a structured file such as `ontology.yml`; add a graph source such as `concept-map.mmd` when it improves navigation. Keep the ontology teaching-oriented, not an attempt to model the entire academic field.
+4. Build a lightweight topic ontology alongside the outline. Read `references/ontology-method.md` first (relative to this skill's folder, the one containing this `SKILL.md`, wherever the skill is installed). Represent concepts, aliases, definitions, prerequisites, relationships, misconceptions, sources, competency questions, and lesson coverage in a structured file such as `ontology.yml`; add a graph source such as `concept-map.mmd` when it improves navigation. Keep the ontology teaching-oriented, not an attempt to model the entire academic field.
 5. Search broadly, then prioritize primary sources: papers, official documentation, standards, textbooks, and maintainer-authored material.
 6. For each important claim, capture the exact source URL, title, author or organization, publication date, access date, and a short note explaining what it supports.
 7. Separate facts from interpretation and clearly mark uncertain or disputed points. Narrative is not evidence: distinguish a compelling teaching scenario from a sourced historical or causal claim.

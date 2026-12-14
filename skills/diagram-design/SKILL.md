@@ -20,7 +20,7 @@ This is the project's local adaptation of the upstream `diagram-design` skill. U
 - **Read-only default:** fit content on first paint, use generous node padding, restrained arrowheads, and no wheel zoom unless exploration is the learning objective.
 - **Student accessibility:** include SVG `<title>`/`<desc>`, useful `alt` text, a prose or list alternative, keyboard-accessible controls, and reduced-motion behavior.
 - **Review sizes:** test at 320px, 768px, and desktop widths. A learner must not need zoom to read the primary labels.
-- **Project style:** reuse `.agents/skills/tutor/assets/styles.css` and the topic's `visuals/diagram-guidelines.md` when available. Validate generated SVG as XML and review the browser output through an HTTP server.
+- **Project style:** reuse `../tutor/assets/styles.css` (relative to this skill's folder) and the topic's `visuals/diagram-guidelines.md` when available. Validate generated SVG as XML and review the browser output through an HTTP server.
 - **Do not overbuild:** if a static SVG explains the concept clearly, do not add a runtime graph library.
 
 ### Narrative role in learning diagrams
