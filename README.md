@@ -62,22 +62,20 @@ Jas reads project skills from `.agents/skills/` (and `.claude/skills/`) from the
   mkdir -p .agents/skills
   for s in tutor researcher diagram-design; do ln -s ~/lesson-design-skill/skills/$s .agents/skills/$s; done
   ```
-- **As a Jas profile (every project):** install the skills into a profile by copying the three folders by hand. Jas has no command that installs arbitrary skills (`jas skill install` only handles the bundled `jas-run`), so copy them:
+- **As a Jas profile (every project):** run the installer from a clone. Jas has no command that installs skills from a repository yet (`jas skill install` only handles the bundled `jas-run`; see [jas-agent#429](https://github.com/jasonli0226/jas-agent/issues/429)), so this repository ships one:
   ```bash
   git clone https://github.com/jasonli0226/lesson-design-skill ~/lesson-design-skill
-  cd ~/lesson-design-skill
-  jas profile new lessons
-  mkdir -p ~/.jas/profiles/lessons/skills
-  cp -a skills/tutor skills/researcher skills/diagram-design ~/.jas/profiles/lessons/skills/
-  jas profile show lessons
-  jas profile use lessons
+  ~/lesson-design-skill/scripts/install-jas.sh
+  jas profile use lesson-design
   ```
-  Use copies rather than symlinks: a linked profile skill makes Jas warn that it "resolves outside your home". Copy all three folders together into the same `skills/` directory, because the skills refer to each other and to their own files with paths relative to their own folder (for example `../diagram-design/SKILL.md` or `references/ontology-method.md`). To update, copy the folders again.
+  It creates a standalone profile named `lesson-design` if it does not exist (pass `--profile NAME` to choose another), copies `tutor`, `researcher` and `diagram-design` into its `skills/` folder, and writes the project standards as the profile's `AGENTS.md`. It leaves other skills in the profile alone and refuses to overwrite an `AGENTS.md` it did not write. To use the profile for one session only, run `jas --profile lesson-design`. To update, `git pull` and run the installer again.
+
+  The installer copies rather than symlinks, because a linked profile skill makes Jas warn that it "resolves outside your home". The three folders stay together in the same `skills/` directory, because the skills refer to each other and to their own files with paths relative to their own folder (for example `../diagram-design/SKILL.md` or `references/ontology-method.md`).
 - Then ask for a lesson, or run `/skill:tutor`. Run `/reload` after edits.
 
 ### Skill file paths
 
-References inside the skills to skill files are relative to the folder that contains the file stating them, so they resolve the same way in a clone, a pi install and a Jas profile. The repository `AGENTS.md` is not copied with a profile install, so its standards are also kept as `skills/tutor/references/project-standards.md`; the tutor and researcher skills point there. Keep that copy in sync with `AGENTS.md`.
+References inside the skills to skill files are relative to the folder that contains the file stating them, so they resolve the same way in a clone, a pi install and a Jas profile. The repository `AGENTS.md` is not copied with a profile install, so its standards are also kept as `skills/tutor/references/project-standards.md`; the tutor and researcher skills point there, and `scripts/install-jas.sh` writes it as the Jas profile's `AGENTS.md`. Keep that copy in sync with `AGENTS.md`.
 
 ### Publishing
 
@@ -98,10 +96,10 @@ To try the workflow end to end, ask the agent for a topic such as:
 
 Output goes to `topics/<topic-slug>/` (see `AGENTS.md`). Generated topics are not committed to this repository.
 
-The publisher has regression tests (Python 3.10+, standard library only):
+The publisher and the Jas installer have regression tests (Python 3.10+, standard library only; the installer tests also need bash and use a stub `jas`, never your real `~/.jas`):
 
 ```bash
-python3 -m unittest scripts/test_publish.py
+python3 -m unittest scripts/test_publish.py scripts/test_install_jas.py
 ```
 
 ## Known limitations
