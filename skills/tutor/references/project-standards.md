@@ -18,6 +18,8 @@ This repository contains research-backed learning materials. Each topic should h
 - `topics/<topic-slug>/images/` — exported diagram SVGs, generated charts, and local copies of external images with attribution or license notes.
 - `topics/<topic-slug>/references/` — bibliography, source notes, and research log.
 - `topics/<topic-slug>/exercises/` — exercises, projects, and answer keys.
+- `topics/<topic-slug>/code/` — runnable lesson code and data scripts.
+- `topics/<topic-slug>/reviews/` — reviewer briefs, independent review reports, and reviewer scratch work (author-only; not published to the student site).
 
 ## Research standards
 

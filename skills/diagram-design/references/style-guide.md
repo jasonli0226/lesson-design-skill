@@ -1,8 +1,16 @@
+<!-- diagram-design-profile
+name: Tutor lesson skin
+slug: tutor
+source-url: none
+created: 2026-12-15
+updated: 2026-12-15
+notes: Derived from skills/tutor/assets/styles.css for lesson-design-skill
+-->
 # Style Guide
 
 **The single source of truth for colors, typography, and tokens.** Every diagram draws from this — not from hex values inlined in other reference files. If you want to change the visual skin of Diagram Design, change this file.
 
-This project's skin matches the tutor lesson stylesheet: cool off-white paper, navy ink, brand-blue accent, slate muted (the upstream editorial skin is kept as the `default` profile). Like any skin, swap these values (or run [`onboarding.md`](onboarding.md)) and every new diagram inherits the new skin without touching any type-specific logic.
+This project's skin matches the tutor lesson stylesheet: cool off-white paper, navy ink, brand-blue accent, slate muted (the upstream editorial skin ships unchanged in [`default-style-guide.md`](default-style-guide.md), the source of the `default` profile). Like any skin, swap these values (or run [`onboarding.md`](onboarding.md)) and every new diagram inherits the new skin without touching any type-specific logic.
 
 To generate your own from a website URL, see [`onboarding.md`](onboarding.md).
 
@@ -10,7 +18,7 @@ To generate your own from a website URL, see [`onboarding.md`](onboarding.md).
 
 ## Tokens
 
-> **Project skin (lesson-design-skill):** these tokens are derived from the tutor stylesheet, `../../tutor/assets/styles.css` (relative to this file), so lesson diagrams look native in published lessons. `accent` is the tutor brand blue; `link` is the tutor amber darkened from 3.45:1 to 5.61:1 so it can carry text. Light-skin contrast on `paper`: ink 15.42, muted 6.01, soft 5.46, accent 6.66, link 5.61. Dark-skin contrast on `paper`: ink 15.42, muted 9.75, soft 6.62, accent 7.55, link 8.38. The shipped upstream skin is kept as the `default` profile (see [`profiles.md`](profiles.md)). The font source is `system` so diagrams embedded as `<img>` in lessons render without a network request.
+> **Project skin (lesson-design-skill):** these tokens are derived from the tutor stylesheet, `../../tutor/assets/styles.css` (relative to this file), so lesson diagrams look native in published lessons. `accent` is the tutor brand blue; `link` is the tutor amber darkened from 3.45:1 to 5.61:1 so it can carry text. Light-skin contrast on `paper`: ink 15.42, muted 6.01, soft 5.46, accent 6.66, link 5.61. Dark-skin contrast on `paper`: ink 15.42, muted 9.75, soft 6.62, accent 7.55, link 8.38. The upstream skin ships unchanged in [`default-style-guide.md`](default-style-guide.md) and is the source of the `default` profile (see [`profiles.md`](profiles.md)). The font source is `system` so diagrams embedded as `<img>` in lessons render without a network request.
 
 ### Semantic roles
 

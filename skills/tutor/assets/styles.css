@@ -37,7 +37,7 @@ h2 { line-height: 1.2; margin-top: 2.4rem; }
 .embedded-visual iframe { display: block; width: 100%; min-height: 34rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); }
 .embedded-visual img { display: block; width: auto; max-width: 100%; margin-inline: auto; height: auto; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); }
 /* Diagrams and charts are vector: fill the column. Photographs keep their own size so they are not upscaled. */
-.embedded-visual img[src*=".svg"] { width: 100%; }
+.embedded-visual img[src$=".svg"] { width: 100%; }
 /* Wide display equations scroll inside their own box instead of widening the page. */
 .math-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 .diagram-source { text-align: left; font-size: .9rem; }

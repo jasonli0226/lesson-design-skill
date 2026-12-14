@@ -8,7 +8,7 @@ A skill and workflow for building research-backed lessons and lectures with an a
 2. **Outline gate.** Write `outline.md` (learner profile, prerequisites, outcomes, lesson sequence, misconceptions, planned evidence, exercises, success criteria) and agree it before drafting lesson prose.
 3. **Ontology and sources.** Build a lightweight ontology (`ontology.yml`, concept map) with the researcher skill, then research claims from primary sources and record them in `references/bibliography.md` and `references/research-log.md`.
 4. **Lesson writing.** The tutor skill writes numbered Markdown lessons: objectives, intuition, worked examples, activities, self-checks, exercises, summaries and references.
-5. **Visuals.** Add diagrams (Mermaid, SVG, or self-contained HTML visuals), using the vendored `diagram-design` skill for branded diagrams.
+5. **Visuals.** Plan a visual inventory per lesson and build explanatory diagrams with the vendored `diagram-design` skill (static SVG in the lesson skin, readable on a phone), plus generated charts and credited external images. Mermaid is for drafts only.
 6. **Publish HTML.** Regenerate the student-facing HTML site from the Markdown after every content change.
 7. **Review gate.** Check each chapter's generated HTML before drafting the next one: static publication checks, browser checks through a local HTTP server, and a mock-student review by an **independent reviewer**: a subagent in Claude Code, a separate `pi -p` or `jas run` process in pi and Jas, or a person. A chapter moves on only on `PASS`. If browser checks were not run, the result is `STATIC_PASS` or `PENDING_BROWSER`; if no independent review covered the latest HTML (including when the author reviewed it), the result is `PENDING_REVIEW`. None of these is `PASS`.
 
@@ -24,6 +24,7 @@ package.json              pi package manifest ("pi": {"skills": ["./skills"]})
 .claude-plugin/            Claude Code plugin and marketplace manifests
 references/               background research on skills and learning output
 scripts/publish.py        topic publisher (Markdown -> HTML)
+scripts/test_publish.py   regression tests for the publisher
 ```
 
 `skills/` is the single source for both agents. Nothing under `.agents/skills/` is a copy; each entry is a symlink into `skills/`. The skill names are `tutor`, `researcher` and `diagram-design`.
@@ -96,6 +97,12 @@ To try the workflow end to end, ask the agent for a topic such as:
 > A research-backed learning path from the foundations of language modeling to building and evaluating a small language model.
 
 Output goes to `topics/<topic-slug>/` (see `AGENTS.md`). Generated topics are not committed to this repository.
+
+The publisher has regression tests (Python 3.10+, standard library only):
+
+```bash
+python3 -m unittest scripts/test_publish.py
+```
 
 ## Known limitations
 

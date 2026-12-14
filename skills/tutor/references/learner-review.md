@@ -52,7 +52,7 @@ The brief contains these parts, in this order:
 3. **Chapter.** The absolute path or local URL of the chapter's generated HTML page, and the paths of earlier chapters' HTML it may consult as the learner would.
 4. **Order of work.** Read the chapter in order; attempt each checkpoint and exercise before opening its hints, `<details>` answers, or the answer key; only then open the answer key at `<path>`. Run the chapter's code if the stated runtime is available, and report any output that differs from the stated expected output. Name a scratch folder for the reviewer's own files (for example `reviews/scratch/`) and tell it not to read the topic's Markdown sources, solution files, earlier reviews, or any session or scratch files it did not create.
 5. **Performance task.** The chapter-level artifact the reviewer must produce, with its success criteria.
-6. **Output.** Write the report to `<absolute path>/reviews/<lesson-file-stem>-review.md` using the **Review report** template below, and fill in the **Reviewer** section. Reply with the gate decision and the report path.
+6. **Output.** Write the report to `<absolute path>/reviews/<lesson-file-stem>-review.md` (for a re-review, `-review-2.md`, `-review-3.md`, … so earlier reports are kept) using the **Review report** template below, and fill in the **Reviewer** section. Reply with the gate decision and the report path.
 
 The brief does not include the chapter's Markdown, the author's notes, a summary of the chapter, or known issues. The reviewer must meet the chapter the way a student does.
 

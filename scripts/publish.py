@@ -20,8 +20,11 @@ def topic_title() -> str:
     """The topic name: the first '# ' heading of the topic README, else the folder name."""
     readme = ROOT / "README.md"
     if readme.is_file():
+        in_fence = False
         for line in readme.read_text(encoding="utf-8").splitlines():
-            if line.startswith("# "):
+            if line.startswith("```"):
+                in_fence = not in_fence
+            elif not in_fence and line.startswith("# "):
                 return line[2:].strip()
     return ROOT.name.replace("-", " ").title()
 
@@ -109,9 +112,12 @@ def inline(value: str) -> str:
     value = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', value)
     value = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", value)
     value = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", value)
-    # Numeric citations such as [3] link to the bibliography (not array indexes like x[0]).
-    value = re.sub(r"(?<!\w)\[(\d+)\](?!\()", rf'<a class="cite" href="{CITE_HREF}#ref-\1">[\1]</a>', value)
-    return value
+    # Numeric citations such as [3] link to the bibliography entry. Inline code and
+    # inline/display math are left alone, so `ids = [0]` and \( a_{[1]} \) stay intact.
+    parts = re.split(r"(<code>.*?</code>|\\\(.*?\\\)|\\\[.*?\\\])", value)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r"(?<!\w)\[(\d+)\](?!\()", rf'<a class="cite" href="{CITE_HREF}#ref-\1">[\1]</a>', parts[i])
+    return "".join(parts)
 
 
 def slug(text: str) -> str:
@@ -146,6 +152,7 @@ def render(md: str, anchor_items: bool = False) -> str:
     so citations such as [3] can link to the exact bibliography entry."""
     lines = md.replace("\r\n", "\n").splitlines()
     out: list[str] = []
+    used_ids: set[str] = set()
     code_number = 0
     i = 0
     paragraph: list[str] = []
@@ -184,7 +191,7 @@ def render(md: str, anchor_items: bool = False) -> str:
         if image:
             src, alt, caption = image.groups()
             # External images carry their own caption with the credit and license.
-            caption_html = inline(caption) if caption else 'Self-authored static SVG diagram. The complete explanation and text alternative are provided in the lesson.'
+            caption_html = inline(html.unescape(caption)) if caption else 'Self-authored static SVG diagram. The complete explanation and text alternative are provided in the lesson.'
             out.append(f'<figure class="embedded-visual static-visual"><img src="{html.escape(src, quote=True)}" alt="{html.escape(alt, quote=True)}" loading="lazy"><figcaption>{caption_html}</figcaption></figure>')
             i += 1
             continue
@@ -252,7 +259,11 @@ def render(md: str, anchor_items: bool = False) -> str:
                         item.append(f"<p>{inline(nested.strip())}</p>"); i += 1
                     else:
                         i += 1
-                item_id = f' id="ref-{number}"' if anchor_items else ""
+                # One anchor per number: a second list that restarts at 1 must not duplicate ids.
+                item_id = ""
+                if anchor_items and f"ref-{number}" not in used_ids:
+                    used_ids.add(f"ref-{number}")
+                    item_id = f' id="ref-{number}"'
                 items.append(f"<li{item_id}>"+"".join(item)+"</li>")
             # Keep the source numbering: a list that starts at 18 must not render as 1.
             start = f' start="{first}"' if first != 1 else ""
@@ -282,7 +293,8 @@ def main() -> None:
     OUT.mkdir()
     shutil.copy2(ASSET_CSS, OUT / "styles.css")
     for src in ROOT.rglob("*.md"):
-        if "site" in src.parts: continue
+        # reviews/ holds reviewer briefs, reports and scratch work: author-only, not for students.
+        if "site" in src.parts or "reviews" in src.relative_to(ROOT).parts: continue
         rel = src.relative_to(ROOT)
         dest = OUT / rel.with_suffix(".html")
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -299,8 +311,10 @@ def main() -> None:
         dest=OUT/src.relative_to(ROOT); dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src,dest)
     for src in (ROOT / "visuals").glob("*.html"):
         dest=OUT / "visuals" / src.name; dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src,dest)
-    for src in (ROOT / "images").glob("*.svg"):
-        dest=OUT / "images" / src.name; dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src,dest)
+    # Every image asset (diagram SVGs, charts, local photo copies), keeping subfolders.
+    for src in (ROOT / "images").rglob("*"):
+        if not src.is_file(): continue
+        dest=OUT / src.relative_to(ROOT); dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src,dest)
     print(f"Published {len(list(OUT.rglob('*.html')))} HTML pages to {OUT}")
 
 if __name__ == "__main__": main()
