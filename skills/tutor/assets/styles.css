@@ -60,7 +60,7 @@ tbody tr:nth-child(even) { background: #fbfcfe; }
 .code-card .token-function { color: #86efac; }
 .copy-status { color: #bfdbfe; font-size: .8rem; }
 pre { overflow-x: auto; padding: 1rem; margin: 0; line-height: 1.55; tab-size: 2; }
-code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
 :not(pre) > code { background: #e9eef7; padding: .1rem .3rem; border-radius: .25rem; }
 details { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .75rem; }
 summary { cursor: pointer; font-weight: 700; }
