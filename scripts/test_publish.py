@@ -84,6 +84,13 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("&amp;amp;", html)
 
 
+class ScriptTests(unittest.TestCase):
+    def test_cdn_libraries_are_pinned_to_exact_versions(self):
+        scripts = publish.page_scripts('<div class="mermaid"></div> \\( x \\)')
+        self.assertRegex(scripts, r"npm/mermaid@\d+\.\d+\.\d+/")
+        self.assertRegex(scripts, r"npm/mathjax@\d+\.\d+\.\d+/")
+
+
 class StructureTests(unittest.TestCase):
     def structured(self, md: str) -> str:
         return "\n".join(publish.structure(publish.render_blocks(md)))
@@ -188,6 +195,29 @@ class SiteTests(unittest.TestCase):
         page = (site / "README.html").read_text(encoding="utf-8")
         self.assertIn('<span class="token-string">&#x27;hi&#x27;</span>', page)
         self.assertNotIn("--8&lt;--", page)
+
+    def test_unreferenced_author_assets_are_not_published(self):
+        site = self.build({
+            "README.md": "# T\n",
+            "visuals/l01-source.html": "<html></html>",
+            "diagrams/concept-map.mmd": "graph TD; A-->B",
+            "ontology.yml": "concepts: []\n",
+        })
+        self.assertFalse((site / "visuals").exists())
+        self.assertFalse((site / "diagrams").exists())
+        self.assertFalse((site / "ontology.yml").exists())
+
+    def test_referenced_visual_and_linked_source_are_published(self):
+        site = self.build({
+            "README.md": "# T\n\nSee the [concept map source](diagrams/concept-map.mmd).\n",
+            "lessons/01.md": '# L\n\n<div class="visual-embed" data-src="../visuals/l01-loop.html" data-title="Loop"></div>\n',
+            "visuals/l01-loop.html": "<html></html>",
+            "visuals/l01-unused.html": "<html></html>",
+            "diagrams/concept-map.mmd": "graph TD; A-->B",
+        })
+        self.assertTrue((site / "visuals" / "l01-loop.html").is_file())
+        self.assertFalse((site / "visuals" / "l01-unused.html").exists())
+        self.assertTrue((site / "diagrams" / "concept-map.mmd").is_file())
 
     def test_missing_template_fails_with_clear_message(self):
         css_dir = Path(tempfile.mkdtemp())

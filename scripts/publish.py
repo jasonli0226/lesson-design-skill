@@ -420,8 +420,8 @@ def lesson_nav(lessons: list[tuple[Path, PageInfo]], src: Path, rel: str) -> tup
 
 
 def page_scripts(body: str) -> str:
-    mermaid_script = """<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'; mermaid.initialize({startOnLoad:true, securityLevel:'strict', theme:'base', themeVariables:{primaryColor:'#e8f1ff',primaryTextColor:'#172033',primaryBorderColor:'#2457a6',lineColor:'#536078'}});</script>""" if 'class="mermaid"' in body else ''
-    mathjax_script = """<script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>""" if ('\\[' in body or '\\(' in body) else ''
+    mermaid_script = """<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs'; mermaid.initialize({startOnLoad:true, securityLevel:'strict', theme:'base', themeVariables:{primaryColor:'#e8f1ff',primaryTextColor:'#172033',primaryBorderColor:'#2457a6',lineColor:'#536078'}});</script>""" if 'class="mermaid"' in body else ''
+    mathjax_script = """<script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>""" if ('\\[' in body or '\\(' in body) else ''
     return mermaid_script + mathjax_script
 
 
@@ -449,6 +449,21 @@ def page(template: str, info: PageInfo, body: str, rel: str, nav: tuple[str, str
     })
 
 
+LOCAL_REFERENCE = re.compile(r'(?:src|href)="([^"#?:]+)')
+
+
+def referenced_files(site: Path) -> set[Path]:
+    """Local files that published pages link to or embed, relative to the site root."""
+    root = site.resolve()
+    found: set[Path] = set()
+    for page_path in site.rglob("*.html"):
+        for target in LOCAL_REFERENCE.findall(page_path.read_text(encoding="utf-8")):
+            resolved = (page_path.parent / target).resolve()
+            if resolved.is_relative_to(root):
+                found.add(resolved.relative_to(root))
+    return found
+
+
 def main() -> None:
     stylesheet = find_stylesheet()
     template = find_template(stylesheet).read_text(encoding="utf-8")
@@ -469,14 +484,13 @@ def main() -> None:
         dest.write_text(page(template, page_info(src, md), body, prefix, lesson_nav(lessons, src, prefix)), encoding="utf-8")
     # README is the canonical course home; expose the conventional index URL too.
     shutil.copy2(OUT / "README.html", OUT / "index.html")
-    for src in ROOT.rglob("*.mmd"):
-        if "site" in src.parts: continue
-        dest=OUT/src.relative_to(ROOT); dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src,dest)
-    for src in ROOT.rglob("*.yml"):
-        if "site" in src.parts: continue
-        dest=OUT/src.relative_to(ROOT); dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src,dest)
-    for src in (ROOT / "visuals").glob("*.html"):
-        dest=OUT / "visuals" / src.name; dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src,dest)
+    # Author sources (diagram-design HTML, Mermaid drafts, ontology) ship only when a page uses them.
+    referenced = referenced_files(OUT)
+    sources = [*(ROOT / "visuals").glob("*.html"), *ROOT.rglob("*.mmd"), *ROOT.rglob("*.yml")]
+    for src in sources:
+        rel = src.relative_to(ROOT)
+        if rel.parts[0] in ("site", "reviews") or rel not in referenced: continue
+        dest=OUT / rel; dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src,dest)
     # Every image asset (diagram SVGs, charts, local photo copies), keeping subfolders.
     for src in (ROOT / "images").rglob("*"):
         if not src.is_file(): continue
