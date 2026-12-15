@@ -156,6 +156,10 @@ class SiteTests(unittest.TestCase):
         self.assertTrue((site / "images" / "photo.png").is_file())
         self.assertTrue((site / "images" / "sub" / "chart.svg").is_file())
 
+    def test_hidden_folders_are_not_published(self):
+        site = self.build({"README.md": "# T\n", ".agents/skills/tutor/SKILL.md": "# Tutor\n", ".jas/notes.md": "# N\n"})
+        self.assertEqual(sorted(p.name for p in site.rglob("*.html")), ["README.html", "index.html"])
+
     def test_reviews_are_not_published(self):
         site = self.build({"README.md": "# T\n", "reviews/01-brief.md": "# Brief\n", "lessons/01.md": "# L\n"})
         self.assertFalse((site / "reviews").exists())

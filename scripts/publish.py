@@ -464,6 +464,12 @@ def referenced_files(site: Path) -> set[Path]:
     return found
 
 
+def for_students(rel: Path) -> bool:
+    """Topic files that may reach the student site. reviews/ holds reviewer briefs, reports
+    and scratch work; dot-folders hold agent and tool state (.agents/skills, .jas, .git)."""
+    return "site" not in rel.parts and "reviews" not in rel.parts and not any(part.startswith(".") for part in rel.parts)
+
+
 def main() -> None:
     stylesheet = find_stylesheet()
     template = find_template(stylesheet).read_text(encoding="utf-8")
@@ -472,9 +478,8 @@ def main() -> None:
     shutil.copy2(stylesheet, OUT / "styles.css")
     lessons = [(src, page_info(src, src.read_text(encoding="utf-8"))) for src in sorted((ROOT / "lessons").glob("*.md"))]
     for src in ROOT.rglob("*.md"):
-        # reviews/ holds reviewer briefs, reports and scratch work: author-only, not for students.
-        if "site" in src.parts or "reviews" in src.relative_to(ROOT).parts: continue
         rel = src.relative_to(ROOT)
+        if not for_students(rel): continue
         dest = OUT / rel.with_suffix(".html")
         dest.parent.mkdir(parents=True, exist_ok=True)
         depth = len(dest.relative_to(OUT).parts)-1
@@ -489,7 +494,7 @@ def main() -> None:
     sources = [*(ROOT / "visuals").glob("*.html"), *ROOT.rglob("*.mmd"), *ROOT.rglob("*.yml")]
     for src in sources:
         rel = src.relative_to(ROOT)
-        if rel.parts[0] in ("site", "reviews") or rel not in referenced: continue
+        if not for_students(rel) or rel not in referenced: continue
         dest=OUT / rel; dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src,dest)
     # Every image asset (diagram SVGs, charts, local photo copies), keeping subfolders.
     for src in (ROOT / "images").rglob("*"):
