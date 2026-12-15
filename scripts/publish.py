@@ -112,16 +112,19 @@ def find_template(stylesheet: Path) -> Path:
 
 def inline(value: str) -> str:
     value = html.escape(value, quote=False)
-    value = re.sub(r"`([^`]+)`", r"<code>\1</code>", value)
+    # Set inline code and inline/display math aside, so `images/*.svg`, `ids = [0]` and
+    # \( a_{[1]} \) stay intact while links and emphasis can still wrap them.
+    protected: list[str] = []
+    def protect(match: re.Match[str]) -> str:
+        protected.append(f"<code>{match.group(1)}</code>" if match.group(1) else match.group(0))
+        return f"\x00{len(protected) - 1}\x00"
+    value = re.sub(r"`([^`]+)`|\\\(.*?\\\)|\\\[.*?\\\]", protect, value)
     value = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', value)
     value = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", value)
     value = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", value)
-    # Numeric citations such as [3] link to the bibliography entry. Inline code and
-    # inline/display math are left alone, so `ids = [0]` and \( a_{[1]} \) stay intact.
-    parts = re.split(r"(<code>.*?</code>|\\\(.*?\\\)|\\\[.*?\\\])", value)
-    for i in range(0, len(parts), 2):
-        parts[i] = re.sub(r"(?<!\w)\[(\d+)\](?!\()", rf'<a class="cite" href="{CITE_HREF}#ref-\1">[\1]</a>', parts[i])
-    return "".join(parts)
+    # Numeric citations such as [3] link to the bibliography entry.
+    value = re.sub(r"(?<!\w)\[(\d+)\](?!\()", rf'<a class="cite" href="{CITE_HREF}#ref-\1">[\1]</a>', value)
+    return re.sub(r"\x00(\d+)\x00", lambda m: protected[int(m.group(1))], value)
 
 
 def slug(text: str) -> str:

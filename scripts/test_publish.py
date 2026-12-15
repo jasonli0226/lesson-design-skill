@@ -42,6 +42,21 @@ class InlineTests(unittest.TestCase):
         self.assertNotIn("cite", out)
         self.assertIn("<code>[50256]</code>", out)
 
+    def test_asterisks_inside_inline_code_are_not_emphasis(self):
+        out = publish.inline("from `visuals/*.html` to `images/*.svg`")
+        self.assertEqual(out, "from <code>visuals/*.html</code> to <code>images/*.svg</code>")
+
+    def test_link_syntax_inside_inline_code_is_literal(self):
+        out = publish.inline("write `[text](url)` for a link")
+        self.assertIn("<code>[text](url)</code>", out)
+
+    def test_link_and_bold_may_wrap_inline_code(self):
+        out = publish.inline("see [`publish.py`](scripts/publish.py) and **`x`**")
+        self.assertEqual(out, 'see <a href="scripts/publish.py"><code>publish.py</code></a> and <strong><code>x</code></strong>')
+
+    def test_emphasis_outside_code_still_works(self):
+        self.assertEqual(publish.inline("*a* `b` **c**"), "<em>a</em> <code>b</code> <strong>c</strong>")
+
     def test_brackets_inside_inline_math_are_not_citations(self):
         out = publish.inline(r"the term \( a_{[1]} \) matters [2]")
         self.assertIn(r"\( a_{[1]} \)", out)
