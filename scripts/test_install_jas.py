@@ -111,6 +111,45 @@ class InstallJasTest(unittest.TestCase):
         self.assertIn("jas", result.stderr)
         self.assertFalse((self.jashome / "profiles").exists())
 
+    def project(self) -> Path:
+        project = self.tmp / "course"
+        project.mkdir(exist_ok=True)
+        return project
+
+    def test_project_install_copies_skills_into_agents_dir(self) -> None:
+        result = self.run_installer("--project", str(self.project()), with_jas=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for skill in SKILLS:
+            skill_dir = self.project() / ".agents" / "skills" / skill
+            self.assertTrue((skill_dir / "SKILL.md").is_file())
+            self.assertTrue((skill_dir / "scripts").is_dir() or skill != "diagram-design")
+        self.assertFalse((self.jashome / "profiles").exists())
+        self.assertEqual(self.calls(), "")
+        self.assertIn(".agents/skills", result.stdout)
+
+    def test_project_reinstall_replaces_managed_skills(self) -> None:
+        self.assertEqual(self.run_installer("--project", str(self.project())).returncode, 0)
+        stale = self.project() / ".agents" / "skills" / "tutor" / "stale.md"
+        stale.write_text("old\n")
+        result = self.run_installer("--project", str(self.project()))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(stale.exists())
+
+    def test_project_install_refuses_unmanaged_skill_folder(self) -> None:
+        own = self.project() / ".agents" / "skills" / "tutor"
+        own.mkdir(parents=True)
+        (own / "SKILL.md").write_text("mine\n")
+        result = self.run_installer("--project", str(self.project()))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("tutor", result.stderr)
+        self.assertEqual((own / "SKILL.md").read_text(), "mine\n")
+        self.assertFalse((self.project() / ".agents" / "skills" / "researcher").exists())
+
+    def test_project_must_exist(self) -> None:
+        result = self.run_installer("--project", str(self.tmp / "missing"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("missing", result.stderr)
+
     def test_unknown_argument(self) -> None:
         result = self.run_installer("--bogus")
         self.assertEqual(result.returncode, 2)

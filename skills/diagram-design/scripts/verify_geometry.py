@@ -52,6 +52,23 @@ It also reports two layout collisions between stroked nodes:
 * A connector that runs through a node it does not start or end at
   (primitives-core.md rule 5). A zone that holds one of its ends is skipped.
 
+It also reports two text collisions, measuring each <text> with the
+style-guide width budget that self_check.py uses (0.60em sans, 0.62em mono,
+1em wide characters) and its font size, anchor and letter-spacing:
+
+* Two texts whose boxes overlap by more than the budget's own error (15% of
+  the narrower text across, 2px down). Faint text (opacity or fill alpha
+  below 0.3, such as a step-number watermark) is skipped.
+* An arrowed connector that runs through a text, unless a filled rect painted
+  after the connector sits under that text (a label mask or a node).
+
+And an arrow whose tip lands under a filled rect painted after it, away from
+any node: its head is hidden and it points at nothing.
+
+Animated SVGs (@keyframes, SMIL or the data-motion-root stepper) are left out
+of both text checks: texts that share a spot in different frames are never on
+screen together.
+
 An arrowed path whose data the checker cannot parse is reported too, so a
 connector never passes because nothing read it.
 
@@ -73,6 +90,7 @@ import html
 import math
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ASSET_DIR = Path(__file__).resolve().parent.parent / "assets"
@@ -971,6 +989,193 @@ def shared_ports(
     return findings
 
 
+# Text width budget from references/style-guide.md, the same one self_check.py uses.
+SANS_ADVANCE = 0.60
+MONO_ADVANCE = 0.62
+WIDE_ADVANCE = 1.0
+ASCENT = 0.75  # cap and ascender height above the baseline, in em
+DESCENT = 0.22  # descender depth below the baseline, in em
+FAINT_ALPHA = 0.3  # text drawn fainter than this is a watermark, not a label
+TEXT_CLEARANCE = 4.0  # a moved text keeps this far from what it collided with
+# The budget runs about 13% wide of the drawn face (0.60em against Geist's ~0.52em),
+# so an across overlap smaller than this share of the narrower text is budget error.
+TEXT_OVERLAP_SHARE = 0.15
+TEXT_OVERLAP_MIN_DOWN = 2.0  # px; ascent and descent are estimates too
+ANIMATION_RE = re.compile(r"@keyframes|data-motion-root|<animate|<animateTransform|<animateMotion|<set\b", re.IGNORECASE)
+SIZE_RE = re.compile(r"^\s*([\d.]+)\s*(px)?\s*$")
+SPACING_RE = re.compile(r"^\s*([-+]?[\d.]+)\s*(em|px)?\s*$")
+ALPHA_RE = re.compile(r"rgba\(\s*[^,]+,[^,]+,[^,]+,\s*([\d.]+)\s*\)")
+
+
+class TextBox(Rect):
+    """A text's measured box under the width budget, in canvas space."""
+
+
+def style_value(attrs: str, name: str) -> str | None:
+    """A presentation value from the attribute, or from an inline style declaration."""
+
+    style = attribute(attrs, "style") or ""
+    for declaration in style.split(";"):
+        key, sep, value = declaration.partition(":")
+        if sep and key.strip().lower() == name:
+            return value.strip()
+    return attribute(attrs, name)
+
+
+def faint(attrs: str) -> bool:
+    for name in ("opacity", "fill-opacity"):
+        try:
+            if float(style_value(attrs, name) or 1) < FAINT_ALPHA:
+                return True
+        except ValueError:
+            pass
+    alpha = ALPHA_RE.search(style_value(attrs, "fill") or "")
+    return bool(alpha) and float(alpha.group(1)) < FAINT_ALPHA
+
+
+def text_advance(words: str, mono: bool) -> float:
+    narrow = MONO_ADVANCE if mono else SANS_ADVANCE
+    return sum(
+        WIDE_ADVANCE if unicodedata.east_asian_width(char) in {"W", "F"} else narrow
+        for char in words
+        if unicodedata.category(char) not in {"Mn", "Me"}
+    )
+
+
+def text_boxes(source: str) -> list[TextBox]:
+    """Measured boxes of readable single-line texts with a static font size.
+
+    Texts whose size comes from CSS, that hold positioned <tspan> lines, or sit
+    under a non-translate transform are left out rather than guessed at.
+    """
+
+    boxes: list[TextBox] = []
+    for tag, attrs, start, frame in shapes(source):
+        if tag != "text" or frame is None or source.startswith("</", start) or faint(attrs):
+            continue
+        x, y = number(attrs, "x"), number(attrs, "y")
+        if x is not None and y is not None:
+            x, y = x + (number(attrs, "dx") or 0.0), y + (number(attrs, "dy") or 0.0)
+        size_match = SIZE_RE.match(style_value(attrs, "font-size") or "")
+        end = TEXT_END_RE.search(source, start)
+        if x is None or y is None or not size_match or end is None:
+            continue
+        inner = source[source.index(">", start) + 1 : end.start()]
+        if re.search(r"<tspan\b[^>]*\b(?:x|y|dx|dy)\s*=", inner, re.IGNORECASE):
+            continue
+        words = " ".join(html.unescape(re.sub(r"<[^>]*>", " ", inner)).split())
+        if not words:
+            continue
+        size = float(size_match.group(1))
+        mono = "mono" in (style_value(attrs, "font-family") or "").lower()
+        spacing_match = SPACING_RE.match(style_value(attrs, "letter-spacing") or "0")
+        spacing = 0.0
+        if spacing_match:
+            spacing = float(spacing_match.group(1)) * (size if spacing_match.group(2) == "em" else 1)
+        width = text_advance(words, mono) * size + spacing * len(words)
+        anchor = (style_value(attrs, "text-anchor") or "start").strip().lower()
+        left = x - {"middle": width / 2, "end": width}.get(anchor, 0.0)
+        name = words if len(words) <= NAME_MAX else words[: NAME_MAX - 3] + "..."
+        boxes.append(TextBox(
+            left + frame[0], y - ASCENT * size + frame[1], width, (ASCENT + DESCENT) * size,
+            source.count("\n", 0, start) + 1, start, name, frame,
+        ))
+    return boxes
+
+
+def text_overlaps(path: Path, boxes: list[TextBox]) -> list[str]:
+    findings = []
+    for i, a in enumerate(boxes):
+        for b in boxes[i + 1 :]:
+            dx, dy = overlap(a, b)
+            if dx <= TEXT_OVERLAP_SHARE * min(a.w, b.w) or dy <= TEXT_OVERLAP_MIN_DOWN:
+                continue
+            moves = {
+                "down": a.bottom - b.y + TEXT_CLEARANCE, "up": b.bottom - a.y + TEXT_CLEARANCE,
+                "right": a.right - b.x + TEXT_CLEARANCE, "left": b.right - a.x + TEXT_CLEARANCE,
+            }
+            direction, by = min(moves.items(), key=lambda item: item[1])
+            findings.append(
+                f"{path.name}:{b.line}: the text {b} overlaps the text {a} (line {a.line}) by"
+                f" {dx:.0f}x{dy:.0f}px - move {b} {direction} {by:.0f}px, or shorten one of them"
+            )
+    return findings
+
+
+def plates(source: str) -> list[Rect]:
+    """Filled rects: anything painted later than a connector hides it underneath."""
+
+    found = []
+    for tag, attrs, start, frame in shapes(source):
+        if tag != "rect" or frame is None:
+            continue
+        x, y, w, h = (number(attrs, key) for key in ("x", "y", "width", "height"))
+        fill = (style_value(attrs, "fill") or "black").strip().lower()
+        if None in (x, y, w, h) or fill in {"none", "transparent"} or faint(attrs):
+            continue
+        found.append(Rect(x + frame[0], y + frame[1], w, h, source.count("\n", 0, start) + 1, start, frame=frame))
+    return found
+
+
+def hidden_arrow_tips(path: Path, source: str) -> list[str]:
+    """An arrow whose tip lands under a filled rect painted later shows no head and
+    attaches to nothing; a tip that reaches a stroked node is that node's port."""
+
+    nodes, covers = stroked_nodes(source), plates(source)
+    findings = []
+    for line, label, segments, _frame in connectors(source):
+        if not segments:
+            continue
+        x, y = segments[-1][3], segments[-1][4]
+        if end_node(x, y, nodes) is not None:
+            continue
+        arrow_at = line_offset(source, line)
+        for plate in covers:
+            if plate.offset > arrow_at and plate.x + 1 < x < plate.right - 1 and plate.y + 1 < y < plate.bottom - 1:
+                findings.append(
+                    f"{path.name}:{line}: the arrow {label} ends under {plate}, drawn later at line"
+                    f" {plate.line}, so its head is hidden and it attaches to nothing - end it on the"
+                    f" edge of the box it points to, or move that box's plate off the tip"
+                )
+                break
+    return findings
+
+
+def arrows_through_text(path: Path, source: str, boxes: list[TextBox]) -> list[str]:
+    covers = plates(source)
+    findings = []
+    for line, label, segments, _frame in connectors(source):
+        if not segments:
+            continue
+        for box in boxes:
+            inner = (box.x + 1, box.y + 1, box.right - 1, box.bottom - 1)
+            if not any(clip(segment, inner) for segment in segments):
+                continue
+            arrow_at = line_offset(source, line)
+            centre = (box.x + box.w / 2, box.y + box.h / 2)
+            if any(
+                arrow_at < plate.offset < box.offset and holds(plate, *centre)
+                for plate in covers
+            ):
+                continue
+            findings.append(
+                f"{path.name}:{line}: the arrow {label} runs through the text {box} (line {box.line},"
+                f" spanning x={box.x - box.frame[0]:.0f}..{box.right - box.frame[0]:.0f},"
+                f" y={box.y - box.frame[1]:.0f}..{box.bottom - box.frame[1]:.0f}) - move the text"
+                f" {TEXT_CLEARANCE:g}px clear of the arrow, or put it on a label mask"
+            )
+    return findings
+
+
+def line_offset(source: str, line: int) -> int:
+    """Offset of the start of a 1-based line."""
+
+    offset = 0
+    for _ in range(line - 1):
+        offset = source.index("\n", offset) + 1
+    return offset
+
+
 def svg_spans(source: str) -> list[tuple[int, int]]:
     """(start, end) of each top-level <svg> element; nested icon SVGs stay inside theirs."""
 
@@ -1040,6 +1245,11 @@ def check_source(path: Path, source: str) -> list[str]:
             break
     findings.extend(overlaps(path, stroked_nodes(source)))
     findings.extend(check_connectors(path, source))
+    findings.extend(hidden_arrow_tips(path, source))
+    if not ANIMATION_RE.search(source):
+        boxes = text_boxes(source)
+        findings.extend(text_overlaps(path, boxes))
+        findings.extend(arrows_through_text(path, source, boxes))
     return findings
 
 
