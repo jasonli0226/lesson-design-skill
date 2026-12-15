@@ -3,84 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{LESSON_TITLE}} · {{TOPIC_TITLE}}</title>
-  <meta name="description" content="{{LESSON_DESCRIPTION}}">
-  <link rel="stylesheet" href="styles.css">
+  <title>{{PAGE_TITLE}} · {{TOPIC_TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="stylesheet" href="{{ROOT}}styles.css">
 </head>
+<!--
+  Page shell filled by scripts/publish.py. Placeholders (each written as NAME in double curly braces):
+    PAGE_TITLE   the page's h1 text (without the "Lesson NN —" prefix)
+    TOPIC_TITLE  the topic README's first "# " heading
+    DESCRIPTION  the lesson's one-sentence takeaway, else the topic title
+    ROOT         relative path from this page to the site root ("" or "../")
+    HEADER_NAV   Previous / Course contents / Next links
+    CONTENT      the rendered Markdown, grouped into components (below)
+    PAGER        bottom Previous / Next links (empty outside lessons/)
+    SCRIPTS      Mermaid and MathJax loaders, only when the page needs them
+
+  Markdown conventions that map to stylesheet components:
+    "# Lesson 01 — Title" + "> **One-sentence takeaway:** …"  → .lesson-header, .lesson-number, .lede
+    "## By the end, you can" / "## Learning objectives"          → section.learning-card
+    "## Checkpoint"                                              → section.callout
+    "## Worked example …"                                        → section.example
+    "## Exercise …" / "## Practical activity …" / "## Try it yourself" → section.exercise
+    "### Analogy …" (until the next ### or ##)                   → aside.analogy
+  Every other "## " heading starts a plain <section>.
+-->
 <body>
-  <a class="skip-link" href="#main-content">Skip to lesson</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="shell">
       <p class="eyebrow">{{TOPIC_TITLE}}</p>
-      <nav aria-label="Course navigation">
-        <a href="{{PREVIOUS_URL}}">← Previous</a>
-        <a href="{{INDEX_URL}}">Course contents</a>
-        <a href="{{NEXT_URL}}">Next →</a>
-      </nav>
+      <nav aria-label="Course navigation">{{HEADER_NAV}}</nav>
     </div>
   </header>
 
   <main id="main-content" class="shell">
     <article class="lesson">
-      <header class="lesson-header">
-        <p class="lesson-number">Lesson {{LESSON_NUMBER}}</p>
-        <h1>{{LESSON_TITLE}}</h1>
-        <p class="lede">{{ONE_SENTENCE_TAKEAWAY}}</p>
-      </header>
-
-      <section class="learning-card" aria-labelledby="objectives-heading">
-        <h2 id="objectives-heading">By the end, you can</h2>
-        <ul><li>{{OBJECTIVE_1}}</li><li>{{OBJECTIVE_2}}</li><li>{{OBJECTIVE_3}}</li></ul>
-        <p><strong>Prerequisites:</strong> {{PREREQUISITES}}</p>
-        <p><strong>Estimated time:</strong> {{TIME}}</p>
-      </section>
-
-      <section aria-labelledby="concept-heading">
-        <h2 id="concept-heading">The idea</h2>
-        <p>{{INTUITION}}</p>
-        <aside class="analogy" role="note">
-          <h3>Analogy</h3>
-          <p><strong>Think of it like this:</strong> {{ANALOGY}}</p>
-          <p><strong>Where the analogy stops:</strong> {{ANALOGY_LIMIT}}</p>
-        </aside>
-      </section>
-
-      <figure class="diagram">
-        <img src="{{DIAGRAM_URL}}" alt="{{DIAGRAM_ALT_TEXT}}">
-        <figcaption>{{DIAGRAM_CAPTION}} <a href="{{DIAGRAM_SOURCE_URL}}">Source / diagram data</a></figcaption>
-      </figure>
-
-      <section class="example" aria-labelledby="example-heading">
-        <h2 id="example-heading">Worked example</h2>
-        <p>{{EXAMPLE_EXPLANATION}}</p>
-        <div class="code-card">
-          <div class="code-card-header"><span>Python · {{RUNTIME_VERSION}}</span><button type="button" data-copy="example-code">Copy code</button></div>
-          <pre><code id="example-code" class="language-python">{{ESCAPED_CODE}}</code></pre>
-        </div>
-        <p><strong>Expected result:</strong> {{EXPECTED_RESULT}}</p>
-      </section>
-
-      <aside class="callout" role="note"><h2>Checkpoint</h2><p>{{CHECKPOINT_PROMPT}}</p></aside>
-
-      <section class="exercise" aria-labelledby="exercise-heading">
-        <h2 id="exercise-heading">Try it yourself</h2>
-        <ol><li>{{STEP_1}}</li><li>{{STEP_2}}</li><li>{{STEP_3}}</li></ol>
-        <details><summary>Hint</summary><p>{{HINT}}</p></details>
-        <details><summary>Answer key</summary><p>{{ANSWER_KEY}}</p></details>
-      </section>
-
-      <section aria-labelledby="summary-heading"><h2 id="summary-heading">Summary</h2><ul><li>{{SUMMARY_1}}</li><li>{{SUMMARY_2}}</li></ul></section>
-      <section aria-labelledby="references-heading"><h2 id="references-heading">References</h2><ol><li><a href="{{REFERENCE_URL_1}}">{{REFERENCE_1}}</a></li></ol></section>
+{{CONTENT}}
+{{PAGER}}
     </article>
   </main>
 
-  <footer class="site-footer"><div class="shell">{{LICENSE_AND_LAST_UPDATED}}</div></footer>
+  <footer class="site-footer"><div class="shell"><p>{{TOPIC_TITLE}} · <a href="{{ROOT}}index.html">Course contents</a> · <a href="{{ROOT}}references/bibliography.html">References</a></p></div></footer>
+{{SCRIPTS}}
   <script>
     document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
-      const code = document.getElementById(button.dataset.copy).textContent;
-      await navigator.clipboard.writeText(code);
-      const old = button.textContent; button.textContent = 'Copied';
-      setTimeout(() => { button.textContent = old; }, 1400);
+      const text = document.getElementById(button.dataset.copy).textContent;
+      const status = button.nextElementSibling;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        button.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+        setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 1400);
+      } catch (error) {
+        status.textContent = 'Select and copy the code manually.';
+      }
     }));
   </script>
 </body>

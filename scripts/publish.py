@@ -8,6 +8,7 @@ import os
 import shutil
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "site"
@@ -19,14 +20,8 @@ CITE_HREF = "__CITE_HREF__"
 def topic_title() -> str:
     """The topic name: the first '# ' heading of the topic README, else the folder name."""
     readme = ROOT / "README.md"
-    if readme.is_file():
-        in_fence = False
-        for line in readme.read_text(encoding="utf-8").splitlines():
-            if line.startswith("```"):
-                in_fence = not in_fence
-            elif not in_fence and line.startswith("# "):
-                return line[2:].strip()
-    return ROOT.name.replace("-", " ").title()
+    heading = first_h1(readme.read_text(encoding="utf-8")) if readme.is_file() else ""
+    return heading or ROOT.name.replace("-", " ").title()
 
 
 def _active_jas_profile(jas_home: Path) -> str:
@@ -104,20 +99,32 @@ def find_stylesheet(argv: list[str] | None = None) -> Path:
     )
 
 
-ASSET_CSS = find_stylesheet()
+def find_template(stylesheet: Path) -> Path:
+    """The page shell lives next to the stylesheet it was designed for."""
+    template = stylesheet.parent / 'lesson-template.html'
+    if not template.is_file():
+        raise SystemExit(
+            f'Could not find lesson-template.html next to {stylesheet}. '
+            'Keep the tutor assets folder together (styles.css and lesson-template.html).'
+        )
+    return template
+
 
 def inline(value: str) -> str:
     value = html.escape(value, quote=False)
-    value = re.sub(r"`([^`]+)`", r"<code>\1</code>", value)
+    # Set inline code and inline/display math aside, so `images/*.svg`, `ids = [0]` and
+    # \( a_{[1]} \) stay intact while links and emphasis can still wrap them.
+    protected: list[str] = []
+    def protect(match: re.Match[str]) -> str:
+        protected.append(f"<code>{match.group(1)}</code>" if match.group(1) else match.group(0))
+        return f"\x00{len(protected) - 1}\x00"
+    value = re.sub(r"`([^`]+)`|\\\(.*?\\\)|\\\[.*?\\\]", protect, value)
     value = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', value)
     value = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", value)
     value = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", value)
-    # Numeric citations such as [3] link to the bibliography entry. Inline code and
-    # inline/display math are left alone, so `ids = [0]` and \( a_{[1]} \) stay intact.
-    parts = re.split(r"(<code>.*?</code>|\\\(.*?\\\)|\\\[.*?\\\])", value)
-    for i in range(0, len(parts), 2):
-        parts[i] = re.sub(r"(?<!\w)\[(\d+)\](?!\()", rf'<a class="cite" href="{CITE_HREF}#ref-\1">[\1]</a>', parts[i])
-    return "".join(parts)
+    # Numeric citations such as [3] link to the bibliography entry.
+    value = re.sub(r"(?<!\w)\[(\d+)\](?!\()", rf'<a class="cite" href="{CITE_HREF}#ref-\1">[\1]</a>', value)
+    return re.sub(r"\x00(\d+)\x00", lambda m: protected[int(m.group(1))], value)
 
 
 def slug(text: str) -> str:
@@ -150,6 +157,22 @@ def highlight_code(source: str, language: str) -> str:
 def render(md: str, anchor_items: bool = False) -> str:
     """Render Markdown to HTML. With anchor_items, numbered list items get id="ref-<number>"
     so citations such as [3] can link to the exact bibliography entry."""
+    return "\n".join(render_blocks(md, anchor_items))
+
+
+def read_include(raw_code: str) -> str | None:
+    """A fence whose only line is --8<-- "path" shows that topic file, so lesson code stays runnable."""
+    include = re.fullmatch(r'--8<--\s*"(.+)"', raw_code.strip())
+    if not include:
+        return None
+    path = ROOT / include.group(1)
+    if not path.is_file():
+        raise SystemExit(f'Code include not found: {include.group(1)} (resolved to {path})')
+    return path.read_text(encoding="utf-8").rstrip("\n")
+
+
+def render_blocks(md: str, anchor_items: bool = False) -> list[str]:
+    """Render Markdown to a list of top-level HTML blocks."""
     lines = md.replace("\r\n", "\n").splitlines()
     out: list[str] = []
     used_ids: set[str] = set()
@@ -201,6 +224,8 @@ def render(md: str, anchor_items: bool = False) -> str:
                 body.append(lines[i]); i += 1
             i += 1
             raw_code = "\n".join(body)
+            included = read_include(raw_code)
+            raw_code = raw_code if included is None else included
             code = highlight_code(raw_code, language)
             if language == "mermaid":
                 out.append(f'<figure class="diagram"><div class="mermaid" role="img" aria-label="Self-authored diagram; a text alternative follows">{code}</div><details class="diagram-source"><summary>View diagram source</summary><pre><code>{code}</code></pre></details><figcaption>Self-authored Mermaid diagram. If JavaScript or the Mermaid CDN is unavailable, use the source and the text explanation in the lesson.</figcaption></figure>')
@@ -271,27 +296,166 @@ def render(md: str, anchor_items: bool = False) -> str:
         if not line.strip(): flush(); i+=1; continue
         if re.fullmatch(r"---+", line): flush(); out.append("<hr>"); i+=1; continue
         paragraph.append(line); i+=1
-    flush(); return "\n".join(out)
+    flush(); return out
 
 
 def rewrite_links(content: str) -> str:
     return re.sub(r'(href=")([^"#]+)\.md(#[^"]*)?"', lambda m: m.group(1)+m.group(2)+".html"+(m.group(3) or "")+'"', content)
 
 
-def page(title: str, body: str, rel: str) -> str:
-    body = rewrite_links(body).replace('href="site/index.html"', 'href="index.html"').replace(CITE_HREF, f'{rel}references/bibliography.html')
-    topic = html.escape(topic_title())
-    shell = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{html.escape(title)} · {topic}</title><link rel="stylesheet" href="{rel}styles.css"></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header"><div class="shell"><p class="eyebrow">{topic}</p><nav aria-label="Course navigation"><a href="{rel}index.html">Course contents</a></nav></div></header><main id="main-content" class="shell"><article class="lesson">{body}</article></main><footer class="site-footer"><div class="shell"><p>Markdown is the canonical source. This HTML is a review publication.</p></div></footer>'''
+SECTION_CLASSES = (
+    (("by the end", "learning objectives"), "learning-card"),
+    (("checkpoint",), "callout"),
+    (("worked example",), "example"),
+    (("exercise", "practical activity", "try it yourself"), "exercise"),
+)
+HEADING = re.compile(r'<h([1-6]) id="([^"]*)">(.*)</h\1>', re.S)
+LESSON_H1 = re.compile(r'<h1 id="([^"]*)">Lesson (\d+)\s*[—–-]+\s*(.*)</h1>', re.S)
+TAKEAWAY_HTML = re.compile(r'<blockquote><p><strong>One-sentence takeaway:</strong>\s*(.*)</p></blockquote>', re.S)
+
+
+def plain(fragment: str) -> str:
+    return html.unescape(re.sub(r"<[^>]+>", "", fragment)).strip()
+
+
+def section_class(heading_html: str) -> str:
+    text = plain(heading_html).lower()
+    for prefixes, css_class in SECTION_CLASSES:
+        if text.startswith(prefixes):
+            return css_class
+    return ""
+
+
+def lesson_header(blocks: list[str]) -> list[str]:
+    """Turn "# Lesson 01 — Title" and its takeaway quote into the template's lesson header."""
+    match = LESSON_H1.fullmatch(blocks[0]) if blocks else None
+    if not match:
+        return blocks
+    anchor, number, title = match.groups()
+    header = f'<header class="lesson-header"><p class="lesson-number">Lesson {number}</p><h1 id="{anchor}">{title}</h1>'
+    rest = blocks[1:]
+    takeaway = TAKEAWAY_HTML.fullmatch(rest[0]) if rest else None
+    if takeaway:
+        header += f'<p class="lede">{takeaway.group(1)}</p>'
+        rest = rest[1:]
+    return [header + "</header>", *rest]
+
+
+def structure(blocks: list[str]) -> list[str]:
+    """Group rendered blocks into the stylesheet's components: one <section> per h2,
+    teaching sections get a component class, and "### Analogy" becomes an aside."""
+    out: list[str] = []
+    in_section = in_aside = False
+    for block in lesson_header(blocks):
+        heading = HEADING.fullmatch(block)
+        level = int(heading.group(1)) if heading else 0
+        if in_aside and 0 < level <= 3:
+            out.append("</aside>"); in_aside = False
+        if in_section and 0 < level <= 2:
+            out.append("</section>"); in_section = False
+        if level == 2:
+            css_class = section_class(heading.group(3))
+            class_attr = f' class="{css_class}"' if css_class else ""
+            out.append(f'<section{class_attr} aria-labelledby="{heading.group(2)}">{block}'); in_section = True
+        elif level == 3 and plain(heading.group(3)).lower().startswith("analogy"):
+            out.append(f'<aside class="analogy" role="note" aria-labelledby="{heading.group(2)}">{block}'); in_aside = True
+        else:
+            out.append(block)
+    if in_aside: out.append("</aside>")
+    if in_section: out.append("</section>")
+    return out
+
+
+class PageInfo(NamedTuple):
+    number: str
+    title: str
+    description: str
+
+
+def first_h1(md: str) -> str:
+    """The first '# ' heading outside code fences, or ''."""
+    in_fence = False
+    for line in md.splitlines():
+        if line.startswith("```"):
+            in_fence = not in_fence
+        elif not in_fence and line.startswith("# "):
+            return line[2:].strip()
+    return ""
+
+
+def page_info(src: Path, md: str) -> PageInfo:
+    heading = plain(inline(first_h1(md)))
+    lesson = re.fullmatch(r"Lesson (\d+)\s*[—–-]+\s*(.*)", heading)
+    number, title = lesson.groups() if lesson else ("", heading or src.stem.replace("-", " ").title())
+    takeaway = re.search(r"^> \*\*One-sentence takeaway:\*\*\s*(.*(?:\n> .*)*)", md, re.M)
+    description = plain(inline(takeaway.group(1).replace("\n> ", " "))) if takeaway else ""
+    return PageInfo(number, title, description)
+
+
+def lesson_label(info: PageInfo) -> str:
+    return html.escape(f"Lesson {info.number}: {info.title}" if info.number else info.title)
+
+
+def lesson_nav(lessons: list[tuple[Path, PageInfo]], src: Path, rel: str) -> tuple[str, str]:
+    """Header links and the bottom pager. Only pages in lessons/ get Previous / Next."""
+    contents = f'<a href="{rel}index.html">Course contents</a>'
+    paths = [path for path, _ in lessons]
+    if src not in paths:
+        return contents, ""
+    i = paths.index(src)
+    prev = lessons[i - 1] if i > 0 else None
+    nxt = lessons[i + 1] if i + 1 < len(lessons) else None
+    prev_href = f'<a href="{prev[0].stem}.html" rel="prev">' if prev else ""
+    next_href = f'<a href="{nxt[0].stem}.html" rel="next">' if nxt else ""
+    header = "".join((
+        f"{prev_href}← Previous</a>" if prev else "<span></span>",
+        contents,
+        f"{next_href}Next →</a>" if nxt else "<span></span>",
+    ))
+    pager = "".join((
+        f'{prev_href}<span>← Previous</span>{lesson_label(prev[1])}</a>' if prev else "<span></span>",
+        f'{next_href}<span>Next →</span>{lesson_label(nxt[1])}</a>' if nxt else "<span></span>",
+    ))
+    return header, f'<nav class="pager" aria-label="Previous and next lesson">{pager}</nav>'
+
+
+def page_scripts(body: str) -> str:
     mermaid_script = """<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'; mermaid.initialize({startOnLoad:true, securityLevel:'strict', theme:'base', themeVariables:{primaryColor:'#e8f1ff',primaryTextColor:'#172033',primaryBorderColor:'#2457a6',lineColor:'#536078'}});</script>""" if 'class="mermaid"' in body else ''
     mathjax_script = """<script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>""" if ('\\[' in body or '\\(' in body) else ''
-    scripts = mermaid_script + mathjax_script + """<script>document.querySelectorAll('[data-copy]').forEach((button)=>button.addEventListener('click',async()=>{const text=document.getElementById(button.dataset.copy).textContent;const status=button.nextElementSibling;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();}button.textContent='Copied';status.textContent='Copied to clipboard';setTimeout(()=>{button.textContent='Copy';status.textContent='';},1400);}catch(error){status.textContent='Select and copy the code manually.';}}));</script></body></html>"""
-    return shell + scripts
+    return mermaid_script + mathjax_script
+
+
+def fill(template: str, values: dict[str, str]) -> str:
+    """Replace {{NAME}} placeholders in one pass, so inserted content is never re-scanned."""
+    def value(match: re.Match[str]) -> str:
+        if match.group(1) not in values:
+            raise SystemExit(f"lesson-template.html uses an unknown placeholder: {match.group(0)}")
+        return values[match.group(1)]
+    return re.sub(r"\{\{([A-Z_]+)\}\}", value, template)
+
+
+def page(template: str, info: PageInfo, body: str, rel: str, nav: tuple[str, str]) -> str:
+    body = rewrite_links(body).replace('href="site/index.html"', 'href="index.html"').replace(CITE_HREF, f'{rel}references/bibliography.html')
+    topic = topic_title()
+    return fill(template, {
+        "PAGE_TITLE": html.escape(info.title),
+        "TOPIC_TITLE": html.escape(topic),
+        "DESCRIPTION": html.escape(info.description or topic, quote=True),
+        "ROOT": rel,
+        "HEADER_NAV": nav[0],
+        "CONTENT": body,
+        "PAGER": nav[1],
+        "SCRIPTS": page_scripts(body),
+    })
 
 
 def main() -> None:
+    stylesheet = find_stylesheet()
+    template = find_template(stylesheet).read_text(encoding="utf-8")
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
-    shutil.copy2(ASSET_CSS, OUT / "styles.css")
+    shutil.copy2(stylesheet, OUT / "styles.css")
+    lessons = [(src, page_info(src, src.read_text(encoding="utf-8"))) for src in sorted((ROOT / "lessons").glob("*.md"))]
     for src in ROOT.rglob("*.md"):
         # reviews/ holds reviewer briefs, reports and scratch work: author-only, not for students.
         if "site" in src.parts or "reviews" in src.relative_to(ROOT).parts: continue
@@ -300,7 +464,9 @@ def main() -> None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         depth = len(dest.relative_to(OUT).parts)-1
         prefix = "../" * depth
-        dest.write_text(page(src.stem.replace("-", " ").title(), render(src.read_text(encoding="utf-8"), anchor_items=src.name == "bibliography.md"), prefix), encoding="utf-8")
+        md = src.read_text(encoding="utf-8")
+        body = "\n".join(structure(render_blocks(md, anchor_items=src.name == "bibliography.md")))
+        dest.write_text(page(template, page_info(src, md), body, prefix, lesson_nav(lessons, src, prefix)), encoding="utf-8")
     # README is the canonical course home; expose the conventional index URL too.
     shutil.copy2(OUT / "README.html", OUT / "index.html")
     for src in ROOT.rglob("*.mmd"):
