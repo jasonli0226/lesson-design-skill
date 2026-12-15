@@ -47,7 +47,8 @@ h2 { line-height: 1.2; margin-top: 2.4rem; }
 .math-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 .diagram-source { text-align: left; font-size: .9rem; }
 figcaption { color: var(--muted); font-size: .9rem; text-align: left; margin-top: .75rem; }
-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 1.25rem 0 1.75rem; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; background: var(--surface); font-size: .96rem; }
+.table-scroll { max-width: 100%; overflow-x: auto; margin: 1.25rem 0 1.75rem; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; background: var(--surface); font-size: .96rem; }
 th, td { padding: .75rem .9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 th { background: var(--brand-soft); color: var(--ink); font-weight: 750; }
 tr:last-child td { border-bottom: 0; }

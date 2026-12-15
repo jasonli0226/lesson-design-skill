@@ -74,6 +74,11 @@ class RenderTests(unittest.TestCase):
         html = publish.render("1. a\n2. b\n\nSome text.\n\n1. c\n", anchor_items=True)
         self.assertEqual(html.count('id="ref-1"'), 1)
 
+    def test_table_sits_in_a_keyboard_scrollable_region(self):
+        html = publish.render("| a | b |\n|---|---|\n| 1 | 2 |\n")
+        self.assertTrue(html.startswith('<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table>'))
+        self.assertTrue(html.endswith("</tbody></table></div>"))
+
     def test_image_without_caption_gets_default_caption(self):
         html = publish.render('<div class="visual-image" data-src="../images/a.svg" data-alt="A diagram"></div>\n')
         self.assertIn("Self-authored static SVG diagram", html)

@@ -250,9 +250,12 @@ def render_blocks(md: str, anchor_items: bool = False) -> list[str]:
                 if not all(re.fullmatch(r":?-+:?", c) for c in cells): rows.append(cells)
                 i+=1
             if rows:
-                out.append("<table><thead><tr>"+"".join(f"<th>{inline(c)}</th>" for c in rows[0])+"</tr></thead><tbody>")
+                # A wide table scrolls inside its own box instead of widening the page;
+                # tabindex lets keyboard users scroll it too.
+                out.append('<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)">'
+                           "<table><thead><tr>"+"".join(f"<th>{inline(c)}</th>" for c in rows[0])+"</tr></thead><tbody>")
                 for row in rows[1:]: out.append("<tr>"+"".join(f"<td>{inline(c)}</td>" for c in row)+"</tr>")
-                out.append("</tbody></table>")
+                out.append("</tbody></table></div>")
             continue
         m=re.match(r"^([-*]) (.+)$", line)
         if m:
