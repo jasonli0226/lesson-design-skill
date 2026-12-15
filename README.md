@@ -56,13 +56,13 @@ The repository is a Claude Code plugin (`lesson-design`) and its own marketplace
 Jas reads project skills from `.agents/skills/` (and `.claude/skills/`) from the start folder up to the repo root, and user skills from the active profile's `~/.jas/profiles/<profile>/skills/`. It does not install pi packages and, in current versions, no longer reads `~/.agents/skills/`.
 
 - **In this repo:** start Jas in a clone. It finds `tutor`, `researcher` and `diagram-design` through `.agents/skills/`, once the project is trusted.
-- **In another project:** link or copy the three skill folders into that project's `.agents/skills/`:
+- **In another project (recommended for diagrams):** copy the three skill folders into that project's `.agents/skills/` with the installer:
   ```bash
   git clone https://github.com/jasonli0226/lesson-design-skill ~/lesson-design-skill
-  mkdir -p .agents/skills
-  for s in tutor researcher diagram-design; do ln -s ~/lesson-design-skill/skills/$s .agents/skills/$s; done
+  ~/lesson-design-skill/scripts/install-jas.sh --project ~/projects/my-course
   ```
-- **As a Jas profile (every project):** run the installer from a clone. Jas has no command that installs skills from a repository yet (`jas skill install` only handles the bundled `jas-run`; see [jas-agent#429](https://github.com/jasonli0226/jas-agent/issues/429)), so this repository ships one:
+  Jas refuses every shell command that mentions a `~/.jas` path, so a skill installed in a profile cannot run its bundled scripts — diagram-design's `self_check.py`, `verify_geometry.py` and exporters among them. Project skills run normally. The installer marks each folder it writes, refuses to replace a skill folder it did not install, and needs no `jas` on `PATH`. Re-run it after `git pull` to update.
+- **As a Jas profile (every project):** run the installer from a clone. Skills work this way, but their scripts cannot run (see above), so diagram checks and exports need the project install. Jas has no command that installs skills from a repository yet (`jas skill install` only handles the bundled `jas-run`; see [jas-agent#429](https://github.com/jasonli0226/jas-agent/issues/429)), so this repository ships one:
   ```bash
   git clone https://github.com/jasonli0226/lesson-design-skill ~/lesson-design-skill
   ~/lesson-design-skill/scripts/install-jas.sh
